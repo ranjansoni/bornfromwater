@@ -9,6 +9,8 @@ export type ValidatedCartLine = {
   size: BraceletSize;
   quantity: number;
   lineTotalCents: number;
+  promoCode?: string;
+  originalUnitPriceCents?: number;
 };
 
 export type OrderToken = {

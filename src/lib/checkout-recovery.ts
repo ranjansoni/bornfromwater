@@ -6,16 +6,17 @@ export async function recoverChangedCheckout(
   storage: Pick<Storage, "getItem" | "removeItem">,
   items: SubmittedCartItem[],
   send: typeof fetch = fetch,
+  promoCode = "",
 ): Promise<string | null> {
   const attempt = readAttempt(storage);
-  if (!attempt || attempt.cartKey === cartKey(items)) return null;
+  if (!attempt || (attempt.cartKey === cartKey(items) && (attempt.promoCode ?? "") === promoCode)) return null;
 
   const response = await send("/api/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     // Existing orders retain their frozen cart. If the first POST never arrived,
     // the server uses today's valid cart to reserve and retire the old UUID.
-    body: JSON.stringify({ action: "retire", checkoutId: attempt.checkoutId, items }),
+    body: JSON.stringify({ action: "retire", checkoutId: attempt.checkoutId, items, promoCode: attempt.promoCode }),
   });
   const result = await response.json() as {
     code?: string; checkoutId?: string; paymentPath?: string; error?: string;

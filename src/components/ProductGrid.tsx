@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { BraceletOffer } from "@/components/BraceletOffer";
 import { cardImage, formatCad, type Collection, type Product } from "@/lib/products";
 
 type Filter = Collection | "all";
@@ -61,6 +62,7 @@ export function ProductCard({ product, showFullImage = false }: { product: Produ
       </h3>
 
       <p className="mt-2 text-[16px] font-bold">{formatCad(product.priceCents)} CAD</p>
+      {!product.placeholder && <BraceletOffer priceCents={product.priceCents} />}
       <p className="mt-2 mb-4 text-[14px] text-mid">{product.blurb}</p>
 
       <div className="rule-t mt-auto flex justify-end pt-2.5">

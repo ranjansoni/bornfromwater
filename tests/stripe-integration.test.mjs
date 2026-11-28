@@ -10,6 +10,7 @@ import { handleCheckout } from '../src/lib/checkout-handler.ts';
 import { handleStripeWebhook } from '../src/lib/stripe-webhook.ts';
 import { validateCart, verifyOrderToken } from '../src/lib/orders.ts';
 import { shippingConfiguration } from '../src/lib/shipping-config.ts';
+import { braceletPromotionActive, BRACELET_PROMO_END, normalizePromoCode, promotionalUnitPrice } from '../src/lib/bracelet-promotion.ts';
 import { products } from '../src/lib/catalog-seed.ts';
 import { checkoutId, accountId, config, sdk, secret, session, webhookRequest, vercelPurchaseEligibility } from './fixtures.mjs';
 import { POST as retiredCharge } from '../src/app/api/checkout/charge/route.ts';
@@ -53,7 +54,7 @@ function harness(checkoutConfig = config) {
       },
     } } };
   const deps = { ...store, stripeClient: () => stripe, stripeConfiguration: () => checkoutConfig, webhookSecret: () => secret };
-  const checkoutDeps = { ...deps, purchaseEligibility: vercelPurchaseEligibility, getCatalog: async () => products, signingSecret: () => process.env.ORDER_SIGNING_SECRET,
+  const checkoutDeps = { ...deps, braceletPromotionActive: () => true, purchaseEligibility: vercelPurchaseEligibility, getCatalog: async () => products, signingSecret: () => process.env.ORDER_SIGNING_SECRET,
     checkoutDestination: order => checkoutDestination(order, deps), retireCheckout: order => retireCheckout(order, deps) };
   return { deps, checkoutDeps, stripe, requests, get current() { return current; }, set current(v) { current = v; } };
 }
@@ -62,6 +63,76 @@ async function pending() { return store.createPendingOrder(cart.lines, cart.tota
 async function started(h) {
   const initial = await pending(); await checkoutDestination(initial, h.deps); return store.getOrder(initial.orderId);
 }
+
+test('WATER10 validates the code and rounds each bracelet consistently', () => {
+  assert.equal(braceletPromotionActive(BRACELET_PROMO_END - 1), true);
+  assert.equal(braceletPromotionActive(BRACELET_PROMO_END), false);
+  assert.equal(normalizePromoCode(' water10 '), 'WATER10');
+  assert.equal(normalizePromoCode(undefined), '');
+  for (const invalid of ['FAKE', 10, {}, 'x'.repeat(41)]) assert.throws(() => normalizePromoCode(invalid));
+  assert.equal(promotionalUnitPrice(4900), 4410);
+  assert.equal(promotionalUnitPrice(1005), 905);
+});
+
+test('WATER10 persists discounted prices, leaves shipping unchanged and approves the exact paid total', async () => {
+  const h = harness();
+  const body = { items: [{ slug: product.slug, quantity: 2 }], checkoutId, promoCode: ' water10 ',
+    expectedPrices: { [product.slug]: product.priceCents }, discountCents: 999999 };
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  const saved = await store.getOrderByCheckoutRequest(checkoutId);
+  const expectedUnit = promotionalUnitPrice(product.priceCents);
+  assert.equal(saved.totalCents, expectedUnit * 2);
+  assert.equal(saved.validatedCart[0].unitPriceCents, expectedUnit);
+  assert.equal(saved.validatedCart[0].originalUnitPriceCents, product.priceCents);
+  assert.equal(saved.validatedCart[0].promoCode, 'WATER10');
+  assert.equal(h.requests[0].params.line_items[0].price_data.unit_amount, expectedUnit);
+  assert.match(h.requests[0].params.line_items[0].price_data.product_data.description, /WATER10: 10% off applied/);
+  assert.equal(h.current.amount_total, expectedUnit * 2 + config.shippingCents);
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  assert.equal((await handleCheckout(request({ ...body, promoCode: '' }), h.checkoutDeps)).status, 409);
+  h.current = { ...h.current, status: 'complete', payment_status: 'paid' };
+  assert.equal((await handleStripeWebhook(webhookRequest('checkout.session.completed', h.current), h.deps)).status, 200);
+  assert.equal((await store.getOrder(saved.orderId)).paymentStatus, 'approved');
+});
+
+test('invalid promo codes cannot create orders or Stripe Sessions', async () => {
+  const h = harness();
+  for (const promoCode of ['FAKE', 10, { code: 'WATER10' }]) {
+    const response = await handleCheckout(request({ items, checkoutId, promoCode }), h.checkoutDeps);
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'INVALID_PROMO_CODE');
+  }
+  assert.equal((await db.query('SELECT * FROM orders')).rows.length, 0);
+  assert.equal(h.requests.length, 0);
+});
+
+test('after the cutoff WATER10 cannot start a new order, while saved checkouts remain frozen', async () => {
+  const h = harness();
+  const promoBody = { items, checkoutId, promoCode: 'WATER10' };
+  h.checkoutDeps.braceletPromotionActive = () => false;
+  const expired = await handleCheckout(request(promoBody), h.checkoutDeps);
+  assert.equal(expired.status, 400);
+  assert.equal((await expired.json()).code, 'PROMO_EXPIRED');
+  assert.equal((await db.query('SELECT * FROM orders')).rows.length, 0);
+  h.checkoutDeps.braceletPromotionActive = () => true;
+  assert.equal((await handleCheckout(request(promoBody), h.checkoutDeps)).status, 200);
+  const frozen = h.current.amount_total;
+  h.checkoutDeps.braceletPromotionActive = () => false;
+  assert.equal((await handleCheckout(request(promoBody), h.checkoutDeps)).status, 200);
+  assert.equal(h.current.amount_total, frozen);
+});
+
+test('adding WATER10 retires a previously full-price checkout before a new payment attempt', async () => {
+  const h = harness();
+  const previous = await started(h);
+  const storage = savedAttempt();
+  const send = (_url, init) => handleCheckout(new Request('http://localhost/api/checkout', {
+    ...init, headers: { ...init.headers, 'x-vercel-ip-country': 'CA' },
+  }), h.checkoutDeps);
+  assert.equal(await recoverChangedCheckout(storage, items, send, 'WATER10'), null);
+  assert.equal(readAttempt(storage), null);
+  assert.equal((await store.getOrder(previous.orderId)).paymentStatus, 'expired');
+});
 
 test('concurrent requests create one order and reuse frozen Session parameters', async () => {
   const h = harness();

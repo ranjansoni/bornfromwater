@@ -6,8 +6,9 @@ import { stripeConfiguration } from "@/lib/stripe-config";
 import { catalog } from './catalog-store';
 import { trackCartCheckout } from '@/lib/cart-activity-handler';
 import { purchaseEligibility } from './purchase-location';
+import { braceletPromotionActive, normalizePromoCode, promotionalUnitPrice } from './bracelet-promotion';
 
-const defaults = { purchaseEligibility, getCatalog: catalog.list, createPendingOrder, getOrderByCheckoutRequest, checkoutDestination, retireCheckout, stripeConfiguration, signingSecret, trackCartCheckout };
+const defaults = { braceletPromotionActive, purchaseEligibility, getCatalog: catalog.list, createPendingOrder, getOrderByCheckoutRequest, checkoutDestination, retireCheckout, stripeConfiguration, signingSecret, trackCartCheckout };
 const json = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
 export async function handleCheckout(request: Request, deps = defaults) {
@@ -21,11 +22,17 @@ export async function handleCheckout(request: Request, deps = defaults) {
   } catch {
     return json({ error: "Invalid checkout request." }, 400);
   }
+  let promoCode: string;
+  try { promoCode = normalizePromoCode(body.promoCode); }
+  catch (error) { return json({ error: (error as Error).message, code: "INVALID_PROMO_CODE" }, 400); }
   try {
     // Keep the original attempt even after a catalogue update or a lost response.
     // Its unguessable UUID is the retry identity; it cannot mutate the saved cart.
     let order = await deps.getOrderByCheckoutRequest(body.checkoutId);
     if (order?.paymentProvider === "godaddy") return json({ paymentPath: statusPath(order) });
+    if (order && body.action !== "retire" && (order.validatedCart[0]?.promoCode ?? "") !== promoCode) {
+      return json({ error: "Your promo code changed. Return to checkout and try again.", code: "PROMO_CHANGED" }, 409);
+    }
     const config = deps.stripeConfiguration();
     deps.signingSecret();
     const previousShipping = order?.stripeCheckoutParams?.shipping_options?.[0]
@@ -37,6 +44,9 @@ export async function handleCheckout(request: Request, deps = defaults) {
       return json({ paymentPath: await deps.retireCheckout(order) });
     }
     if (!order) {
+      if (promoCode && body.action !== "retire" && !deps.braceletPromotionActive()) {
+        return json({ error: "The WATER10 offer has ended. Remove the code to continue.", code: "PROMO_EXPIRED" }, 400);
+      }
       let cart;
       const products = await deps.getCatalog();
       try { cart = validateCart(body.items, products); }
@@ -44,10 +54,19 @@ export async function handleCheckout(request: Request, deps = defaults) {
       if (body.expectedPrices && cart.lines.some(({ product }) => body.expectedPrices[product.slug] !== product.priceCents)) {
         return json({ error: "A price changed. Please review your updated cart before continuing.", code: "CATALOG_CHANGED" }, 409);
       }
-      order = await deps.createPendingOrder(cart.lines, cart.totalCents, body.checkoutId, config.livemode, config.accountId);
+      const lines = promoCode ? cart.lines.map(line => {
+        const priceCents = promotionalUnitPrice(line.product.priceCents);
+        return { ...line, product: { ...line.product, priceCents },
+          lineTotalCents: priceCents * line.quantity, promoCode,
+          originalUnitPriceCents: line.product.priceCents };
+      }) : cart.lines;
+      order = await deps.createPendingOrder(lines, lines.reduce((sum, line) => sum + line.lineTotalCents, 0), body.checkoutId, config.livemode, config.accountId);
     }
     // A concurrent legacy request can win the unique checkout_request_id insert.
     if (order.paymentProvider === "godaddy") return json({ paymentPath: statusPath(order) });
+    if (body.action !== "retire" && (order.validatedCart[0]?.promoCode ?? "") !== promoCode) {
+      return json({ error: "Your promo code changed. Return to checkout and try again.", code: "PROMO_CHANGED" }, 409);
+    }
     // Even if the original POST has not inserted yet, reserve its UUID through
     // the same unique insert and retire that Session. A late retry cannot reopen it.
     if (body.action === "retire") return json({ paymentPath: await deps.retireCheckout(order) });
