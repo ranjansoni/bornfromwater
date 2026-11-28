@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductGallery } from "@/components/ProductGallery";
+import { BraceletOffer } from "@/components/BraceletOffer";
 import { shippingConfiguration } from "@/lib/shipping-config";
 import {
   cardImage,
@@ -171,7 +172,10 @@ export default async function ProductPage({ params }: Params) {
           )}
           <div className="w-full">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              <p className="text-[24px] font-extrabold">{formatCad(product.priceCents)} CAD</p>
+              <div>
+                <p className="text-[24px] font-extrabold">{formatCad(product.priceCents)} CAD</p>
+                {!product.placeholder && <BraceletOffer priceCents={product.priceCents} />}
+              </div>
               {product.placeholder ? (
                 <p className="border-2 border-divider bg-surface px-5 py-[14px] text-[13px] font-extrabold tracking-[0.08em] uppercase">
                   Available soon
@@ -285,6 +289,7 @@ export default async function ProductPage({ params }: Params) {
                     {p.name}
                   </h3>
                   <p className="mt-2 text-[14px] font-bold">{formatCad(p.priceCents)} CAD</p>
+                  {!p.placeholder && <BraceletOffer priceCents={p.priceCents} />}
                 </Link>
               );
             })}
