@@ -17,6 +17,8 @@ export type StoredCartLine = {
   name?: string;
   quantity: number;
   unitPriceCents: number;
+  promoCode?: string;
+  originalUnitPriceCents?: number;
 };
 
 export type StoredOrder = {
@@ -102,13 +104,14 @@ export function createOrderStore(client: { query: (text: string, params?: unknow
     livemode: boolean,
     accountId: string,
   ): Promise<StoredOrder> {
-    const validatedCart: StoredCartLine[] = lines.map(({ product, quantity, size }) => ({
+    const validatedCart: StoredCartLine[] = lines.map(({ product, quantity, size, promoCode, originalUnitPriceCents }) => ({
       sku: product.sku,
       size,
       slug: product.slug,
       name: product.name,
       quantity,
       unitPriceCents: product.priceCents,
+      ...(promoCode ? { promoCode, originalUnitPriceCents } : {}),
     }));
     const orderId = randomUUID();
     const currency = paymentCurrency();

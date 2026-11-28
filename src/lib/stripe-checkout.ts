@@ -65,7 +65,10 @@ export async function checkoutDestination(order: StoredOrder, deps = defaults, r
           currency: "cad", unit_amount: line.unitPriceCents, tax_behavior: "exclusive",
           product_data: {
             name: line.name ?? line.sku,
-            ...(line.size ? { description: `Bracelet size: ${sizeLabel(line.size)}` } : {}),
+            ...((line.size || line.promoCode) ? { description: [
+              line.size ? `Bracelet size: ${sizeLabel(line.size)}` : "",
+              line.promoCode ? `${line.promoCode}: 10% off applied` : "",
+            ].filter(Boolean).join(" · ") } : {}),
             metadata: { sku: line.sku, ...(line.size ? { size: line.size } : {}) },
           },
         },
