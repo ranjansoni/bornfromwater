@@ -65,7 +65,7 @@ async function started(h) {
 }
 
 test('WATER10 validates the code and rounds each bracelet consistently', () => {
-  assert.equal(braceletPromotionActive(BRACELET_PROMO_END - 1), true);
+  assert.equal(braceletPromotionActive(BRACELET_PROMO_END - 1), false);
   assert.equal(braceletPromotionActive(BRACELET_PROMO_END), false);
   assert.equal(normalizePromoCode(' water10 '), 'WATER10');
   assert.equal(normalizePromoCode(undefined), '');
@@ -106,6 +106,17 @@ test('invalid promo codes cannot create orders or Stripe Sessions', async () => 
   assert.equal(h.requests.length, 0);
 });
 
+test('disabled WATER10 rejects new redemptions and ordinary checkout charges regular prices', async () => {
+  const h = harness();
+  h.checkoutDeps.braceletPromotionActive = braceletPromotionActive;
+  const rejected = await handleCheckout(request({ items, checkoutId, promoCode: 'WATER10' }), h.checkoutDeps);
+  assert.equal(rejected.status, 400);
+  assert.equal((await rejected.json()).code, 'PROMO_EXPIRED');
+  assert.equal(h.requests.length, 0);
+  assert.equal((await handleCheckout(request(), h.checkoutDeps)).status, 200);
+  assert.equal(h.requests[0].params.line_items[0].price_data.unit_amount, product.priceCents);
+});
+
 test('after the cutoff WATER10 cannot start a new order, while saved checkouts remain frozen', async () => {
   const h = harness();
   const promoBody = { items, checkoutId, promoCode: 'WATER10' };
@@ -132,6 +143,24 @@ test('adding WATER10 retires a previously full-price checkout before a new payme
   assert.equal(await recoverChangedCheckout(storage, items, send, 'WATER10'), null);
   assert.equal(readAttempt(storage), null);
   assert.equal((await store.getOrder(previous.orderId)).paymentStatus, 'expired');
+});
+
+test('removing WATER10 retires the saved discounted attempt and starts regular-price checkout', async () => {
+  const h = harness();
+  assert.equal((await handleCheckout(request({ items, checkoutId, promoCode: 'WATER10' }), h.checkoutDeps)).status, 200);
+  const discounted = await store.getOrderByCheckoutRequest(checkoutId);
+  const data = new Map([[CHECKOUT_ATTEMPT_KEY, JSON.stringify({ checkoutId, cartKey: cartKey(items), promoCode: 'WATER10' })]]);
+  const storage = { getItem: key => data.get(key) ?? null, removeItem: key => data.delete(key) };
+  const send = (_url, init) => handleCheckout(new Request('http://localhost/api/checkout', {
+    ...init, headers: { ...init.headers, 'x-vercel-ip-country': 'CA' },
+  }), h.checkoutDeps);
+  h.checkoutDeps.braceletPromotionActive = braceletPromotionActive;
+  assert.equal(await recoverChangedCheckout(storage, items, send), null);
+  assert.equal(readAttempt(storage), null);
+  assert.equal((await store.getOrder(discounted.orderId)).paymentStatus, 'expired');
+  const freshId = '33333333-3333-4333-8333-333333333333';
+  assert.equal((await handleCheckout(request({ items, checkoutId: freshId }), h.checkoutDeps)).status, 200);
+  assert.equal(h.requests.at(-1).params.line_items[0].price_data.unit_amount, product.priceCents);
 });
 
 test('concurrent requests create one order and reuse frozen Session parameters', async () => {

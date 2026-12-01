@@ -18,7 +18,6 @@ import { LOCATION_UNAVAILABLE_MESSAGE, type PurchaseEligibility } from '@/lib/pu
 import { DEFAULT_SIZE, isBraceletSize, sizeLabel, type BraceletSize } from "@/lib/bracelet-sizes";
 
 const STORAGE_KEY = "born-from-water-cart-v1";
-const PROMO_STORAGE_KEY = "born-from-water-promo-v1";
 const MAX_QUANTITY = 10;
 
 export type CartItem = { slug: string; size: BraceletSize; quantity: number };
@@ -30,10 +29,6 @@ type CartContextValue = {
   lines: CartLine[];
   itemCount: number;
   totalCents: number;
-  promoCode: string;
-  setPromoCode: (code: string) => void;
-  promoInput: string;
-  setPromoInput: (code: string) => void;
   ready: boolean;
   purchaseEligibility: PurchaseEligibility;
   unavailableItems: CartItem[];
@@ -94,8 +89,6 @@ export function CartProvider({ children, initialProducts, initialPurchaseEligibi
     }
   }, []);
   const [items, setItems] = useState<CartItem[]>([]);
-  const [promoCode, setPromoCode] = useState("");
-  const [promoInput, setPromoInput] = useState("");
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<{
     productName: string;
@@ -114,9 +107,6 @@ export function CartProvider({ children, initialProducts, initialPurchaseEligibi
     const timer = window.setTimeout(() => {
       try {
         setItems(sanitizeItems(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]")));
-        const savedPromo = sessionStorage.getItem(PROMO_STORAGE_KEY) === "WATER10" ? "WATER10" : "";
-        setPromoCode(savedPromo);
-        setPromoInput(savedPromo);
       } catch {
         setItems([]);
       }
@@ -130,12 +120,6 @@ export function CartProvider({ children, initialProducts, initialPurchaseEligibi
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Keep shopping available without browser storage. */ }
     }
   }, [items, ready]);
-
-  useEffect(() => {
-    if (ready) {
-      try { sessionStorage.setItem(PROMO_STORAGE_KEY, promoCode); } catch { /* Retain the code in memory when storage is unavailable. */ }
-    }
-  }, [promoCode, ready]);
 
   useEffect(() => {
     if (!ready || !purchaseEligibility.allowed) return;
@@ -217,7 +201,7 @@ export function CartProvider({ children, initialProducts, initialPurchaseEligibi
     setItems((current) => current.filter((item) => !(item.slug === slug && item.size === size)));
   }, []);
 
-  const clearCart = useCallback(() => { setItems([]); setPromoCode(""); setPromoInput(""); }, []);
+  const clearCart = useCallback(() => setItems([]), []);
 
   const value = useMemo<CartContextValue>(() => {
     const lines = items.flatMap((item) => {
@@ -227,10 +211,6 @@ export function CartProvider({ children, initialProducts, initialPurchaseEligibi
 
     return {
       items,
-      promoCode,
-      setPromoCode,
-      promoInput,
-      setPromoInput,
       lines,
       unavailableItems: items.filter(item => !lines.some(line => line.slug === item.slug && line.size === item.size)),
       getProduct,
@@ -247,7 +227,7 @@ export function CartProvider({ children, initialProducts, initialPurchaseEligibi
       removeItem,
       clearCart,
     };
-  }, [items, promoCode, promoInput, ready, purchaseEligibility, addItem, setQuantity, removeItem, clearCart, getProduct, refreshCatalog]);
+  }, [items, ready, purchaseEligibility, addItem, setQuantity, removeItem, clearCart, getProduct, refreshCatalog]);
 
   return (
     <CartContext.Provider value={value}>

@@ -1,9 +1,10 @@
 export const BRACELET_PROMO_CODE = "WATER10";
+export const BRACELET_PROMO_ENABLED = false;
 // Midnight starting December 1 in Vancouver (PST, UTC−08:00).
 export const BRACELET_PROMO_END = Date.parse("2026-12-01T00:00:00-08:00");
 
 export function braceletPromotionActive(now = Date.now()): boolean {
-  return now < BRACELET_PROMO_END;
+  return BRACELET_PROMO_ENABLED && now < BRACELET_PROMO_END;
 }
 
 export function normalizePromoCode(value: unknown): string {
