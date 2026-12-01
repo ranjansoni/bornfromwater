@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Button } from "@/components/Button";
 import { ProductGrid } from "@/components/ProductGrid";
 import { TIDE_LIVE } from "@/lib/products";
-import { braceletPromotionActive } from "@/lib/bracelet-promotion";
 
 const stats = [
   { n: "14k", label: "Gold-filled" },
@@ -53,32 +52,6 @@ export default async function Home() {
   const signatureCount = liveProducts.filter(p => p.collection === "signature").length;
   return (
     <>
-      {braceletPromotionActive() && <section
-        aria-labelledby="bracelet-offer-title"
-        className="rule-b flex flex-col items-start justify-between gap-6 bg-deep px-6 py-8 text-sand md:flex-row md:items-center md:px-12 md:py-10"
-      >
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-sun uppercase">
-            A little gift from us
-          </p>
-          <h2 id="bracelet-offer-title" className="mt-3 text-[40px] leading-none font-extrabold tracking-[-0.03em] md:text-[56px]">
-            Enjoy 10% off
-          </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-sand/85">
-            All bracelets
-          </p>
-          <p className="mt-2 text-[14px] leading-relaxed text-sand/85">
-            Use code <strong className="font-extrabold text-sun">WATER10</strong> at checkout to receive 10% off.
-          </p>
-          <p className="mt-2 text-[12px] leading-relaxed text-sand/85">
-            Limited-time offer · Ends November 30 at 11:59 p.m. Pacific Time
-          </p>
-        </div>
-        <Button href="#shop" className="shrink-0">
-          Shop the collection <span aria-hidden="true" className="ml-4">→</span>
-        </Button>
-      </section>}
-
       <section className="rule-b grid grid-cols-1 md:grid-cols-2">
         <div className="flex flex-col items-start justify-center gap-5 px-6 py-9 md:px-12 md:py-12">
           <p className="max-w-[34ch] text-[11px] tracking-[0.16em] text-accent-700 uppercase">
