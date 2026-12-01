@@ -9,22 +9,15 @@ import { useCart } from "@/components/CartProvider";
 import { cardImage, formatCad } from "@/lib/products";
 import { checkoutCartTracking } from '@/lib/cart-tracking-client';
 import { recoverChangedCheckout } from '@/lib/checkout-recovery';
-import { braceletPromotionActive, normalizePromoCode, promotionalUnitPrice } from '@/lib/bracelet-promotion';
 
 export function CartView({ checkout = false, shipping }: {
   checkout?: boolean;
   shipping: { shippingCents: number; complimentaryShipping: boolean; automaticTax: boolean };
 }) {
-  const { items, lines, totalCents, ready, setQuantity, removeItem, unavailableItems, refreshCatalog, purchaseEligibility,
-    promoCode, setPromoCode, promoInput, setPromoInput } = useCart();
+  const { items, lines, totalCents, ready, setQuantity, removeItem, unavailableItems, refreshCatalog, purchaseEligibility } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [endedAttempt, setEndedAttempt] = useState<string | null>(null);
-  const [promoError, setPromoError] = useState("");
-  const discountedSubtotal = promoCode
-    ? lines.reduce((sum, line) => sum + promotionalUnitPrice(line.product.priceCents) * line.quantity, 0)
-    : totalCents;
-  const savings = totalCents - discountedSubtotal;
 
   async function beginPayment() {
     if (!purchaseEligibility.allowed) { setError(purchaseEligibility.message ?? 'Shopping is currently available only within Canada.'); return; }
@@ -32,7 +25,7 @@ export function CartView({ checkout = false, shipping }: {
     setError("");
 
     try {
-      const previousPayment = await recoverChangedCheckout(sessionStorage, items, fetch, promoCode);
+      const previousPayment = await recoverChangedCheckout(sessionStorage, items);
       if (previousPayment) {
         window.location.assign(previousPayment);
         return;
@@ -41,14 +34,14 @@ export function CartView({ checkout = false, shipping }: {
       const checkoutId = stored?.checkoutId ?? crypto.randomUUID();
       sessionStorage.setItem(
         CHECKOUT_ATTEMPT_KEY,
-        JSON.stringify({ cartKey: stored?.cartKey ?? cartKey(items), checkoutId, promoCode }),
+        JSON.stringify({ cartKey: stored?.cartKey ?? cartKey(items), checkoutId }),
       );
 
       const checkoutItems = stored ? JSON.parse(stored.cartKey) : items;
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: checkoutItems, checkoutId, promoCode,
+        body: JSON.stringify({ items: checkoutItems, checkoutId,
           expectedPrices: Object.fromEntries(lines.map(line => [line.slug, line.product.priceCents])),
           cartTracking: checkoutCartTracking(items, checkoutItems) }),
       });
@@ -121,12 +114,7 @@ export function CartView({ checkout = false, shipping }: {
                   <h2 className="text-[18px] font-extrabold">{product.name}</h2>
                   <p className="mt-1 text-[13px] text-mid">{product.sku}</p>
                   <p className="mt-1 text-[14px] font-semibold">Size: {sizeLabel(size)}</p>
-                  <p className="mt-2 text-[14px]">
-                    {promoCode ? <><s className="mr-2 text-mid">{formatCad(product.priceCents)}</s>
-                      <span className="font-bold text-accent-700">{formatCad(promotionalUnitPrice(product.priceCents))} CAD</span></>
-                      : `${formatCad(product.priceCents)} CAD`}
-                  </p>
-                  {promoCode && <p className="mt-1 text-[12px] text-accent-700">10% off with WATER10</p>}
+                  <p className="mt-2 text-[14px]">{formatCad(product.priceCents)}</p>
                   {!checkout && (
                     <div className="mt-4 flex items-center gap-3">
                       <label htmlFor={`quantity-${cartLineKey(product.slug, size)}`} className="text-[12px] uppercase">
@@ -152,7 +140,7 @@ export function CartView({ checkout = false, shipping }: {
                   )}
                 </div>
                 <p className="col-start-2 text-[15px] font-extrabold sm:col-start-auto">
-                  {formatCad((promoCode ? promotionalUnitPrice(product.priceCents) : product.priceCents) * quantity)}
+                  {formatCad(product.priceCents * quantity)}
                 </p>
               </article>
             );
@@ -160,52 +148,18 @@ export function CartView({ checkout = false, shipping }: {
         </div>
 
         <aside className="h-fit border-2 border-divider p-6">
-          {
-            <form className="mb-6" onSubmit={(event) => {
-              event.preventDefault();
-              try {
-                const code = normalizePromoCode(promoInput);
-                if (!code) throw new Error("Enter a promo code.");
-                if (!braceletPromotionActive()) throw new Error("The WATER10 offer has ended.");
-                setPromoCode(code);
-                setPromoInput(code);
-                setPromoError("");
-              } catch (caught) {
-                setPromoError((caught as Error).message);
-              }
-            }}>
-              <label htmlFor="promo-code" className="text-[13px] font-bold">Promo code</label>
-              <p id="promo-hint" className="mt-1 text-[13px] text-mid">Use WATER10 for 10% off any bracelet.</p>
-              <div className="mt-3 flex gap-2">
-                <input id="promo-code" value={promoInput} maxLength={40} disabled={submitting}
-                  onChange={(event) => { setPromoInput(event.target.value); setPromoError(""); }}
-                  aria-describedby="promo-hint" autoCapitalize="characters" spellCheck={false}
-                  className="min-w-0 flex-1 border-2 border-divider bg-transparent px-3 py-2 text-[14px]" />
-                <button type="submit" disabled={submitting} className="border-2 border-divider px-3 py-2 text-[13px] font-bold">Apply</button>
-              </div>
-              {promoError && <p role="alert" className="mt-2 text-[13px] text-accent-700">{promoError}</p>}
-              {promoCode && <p role="status" className="mt-3 text-[13px] text-accent-700">
-                WATER10 applied — 10% off bracelets.
-                <button type="button" disabled={submitting} onClick={() => { setPromoCode(""); setPromoInput(""); setPromoError(""); }} className="ml-2 underline">Remove code</button>
-              </p>}
-            </form>
-          }
           <dl className="space-y-3 text-[14px]">
             <div className="flex justify-between gap-4">
               <dt>Subtotal</dt>
               <dd>{formatCad(totalCents)} CAD</dd>
             </div>
-            {promoCode && <div className="flex justify-between gap-4 text-accent-700">
-              <dt>WATER10 · 10% off</dt>
-              <dd className="shrink-0">−{formatCad(savings)} CAD</dd>
-            </div>}
             <div className="flex justify-between gap-4">
               <dt>{shipping.complimentaryShipping ? "Complimentary shipping · Canada" : "Flat shipping · Canada"}</dt>
               <dd className="shrink-0">{shipping.complimentaryShipping ? "Free" : `${formatCad(shipping.shippingCents)} CAD`}</dd>
             </div>
             <div className="rule-t flex justify-between gap-4 pt-4 text-[18px] font-extrabold">
               <dt>Estimated total</dt>
-              <dd className="shrink-0">{formatCad(discountedSubtotal + shipping.shippingCents)} CAD</dd>
+              <dd className="shrink-0">{formatCad(totalCents + shipping.shippingCents)} CAD</dd>
             </div>
           </dl>
           <p className="mt-3 text-[13px] leading-[1.55] text-mid">
@@ -233,13 +187,13 @@ export function CartView({ checkout = false, shipping }: {
             <button
               type="button"
               onClick={() => beginPayment()}
-              disabled={submitting || unavailableItems.length > 0 || !purchaseEligibility.allowed || promoInput.trim().toUpperCase() !== promoCode}
+              disabled={submitting || unavailableItems.length > 0 || !purchaseEligibility.allowed}
               className="mt-6 w-full bg-accent px-5 py-[14px] text-left text-[13px] font-extrabold tracking-[0.1em] text-sand uppercase hover:bg-accent-600 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {!purchaseEligibility.allowed ? 'Canada only' : submitting ? "Preparing secure payment…" : "Continue to payment"}
             </button>
-          ) : !purchaseEligibility.allowed || promoInput.trim().toUpperCase() !== promoCode ? (
-            <button type="button" disabled className="mt-6 w-full cursor-not-allowed bg-accent px-5 py-[14px] text-left text-[13px] font-extrabold tracking-[0.1em] text-sand uppercase opacity-60">{!purchaseEligibility.allowed ? 'Canada only' : 'Apply or clear your promo code'}</button>
+          ) : !purchaseEligibility.allowed ? (
+            <button type="button" disabled className="mt-6 w-full cursor-not-allowed bg-accent px-5 py-[14px] text-left text-[13px] font-extrabold tracking-[0.1em] text-sand uppercase opacity-60">Canada only</button>
           ) : (
             <Link
               href="/checkout"
