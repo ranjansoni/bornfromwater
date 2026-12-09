@@ -19,7 +19,7 @@ process.env.ORDER_SIGNING_SECRET = 'test-only-signing-secret-at-least-32-charact
 const db = new PGlite();
 await db.exec(await readFile(new URL('../src/db/schema.sql', import.meta.url), 'utf8'));
 const store = createOrderStore({ query: async (sql, params) => (await db.query(sql, params)).rows });
-const product = products.find(p => !p.placeholder);
+const product = products.find(p => p.slug === 'new-beginnings');
 const items = [{ slug: product.slug, quantity: 1 }];
 const cart = validateCart(items, products);
 beforeEach(() => db.exec('TRUNCATE orders CASCADE'));
@@ -178,6 +178,43 @@ test('concurrent requests create one order and reuse frozen Session parameters',
   const persisted = await store.getOrderByCheckoutRequest(checkoutId);
   assert.equal(persisted.stripeSessionId, h.current.id);
   assert.equal(persisted.stripeAccountId, accountId);
+});
+
+test('Ocean Whisper checkout preserves CA$45 and 6.5 inches through signed payment confirmation', async () => {
+  const h = harness({ ...config, shippingCents: 0 });
+  const ocean = products.find(p => p.slug === 'ocean-whisper');
+  const body = { checkoutId, items: [{ slug: ocean.slug, size: 'small', quantity: 1, priceCents: 1 }],
+    expectedPrices: { [ocean.slug]: 4500 } };
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  const params = h.requests[0].params;
+  assert.equal(params.line_items[0].price_data.unit_amount, 4500);
+  assert.equal(params.line_items[0].price_data.currency, 'cad');
+  assert.equal(params.line_items[0].price_data.product_data.description, 'Bracelet size: 6.5″');
+  assert.equal(h.current.amount_total, 4500);
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  assert.equal((await db.query('SELECT * FROM orders')).rows.length, 1);
+  h.current = { ...h.current, status: 'complete', payment_status: 'unpaid' };
+  assert.equal((await handleStripeWebhook(webhookRequest('checkout.session.completed', h.current), h.deps)).status, 200);
+  assert.equal((await store.getOrderByCheckoutRequest(checkoutId)).paymentStatus, 'processing');
+  h.current = { ...h.current, payment_status: 'paid' };
+  assert.equal((await handleStripeWebhook(webhookRequest('checkout.session.async_payment_succeeded', h.current), h.deps)).status, 200);
+  const paid = await store.getOrderByCheckoutRequest(checkoutId);
+  assert.equal(paid.paymentStatus, 'approved');
+  assert.equal(paid.paidTotalCents, 4500);
+  assert.equal(paid.validatedCart[0].size, 'small');
+});
+
+test('Ocean Whisper quantities and mixed carts use server prices and reject unsupported sizes', async () => {
+  const h = harness({ ...config, shippingCents: 0 });
+  for (const size of ['medium', 'large']) {
+    assert.equal((await handleCheckout(request({ checkoutId, items: [{ slug: 'ocean-whisper', size, quantity: 1 }] }), h.checkoutDeps)).status, 400);
+  }
+  assert.equal(h.requests.length, 0);
+  const body = { checkoutId, items: [{ slug: 'ocean-whisper', size: 'small', quantity: 2 },
+    { slug: 'peridot-tide', size: 'medium', quantity: 1 }] };
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  assert.equal(h.current.amount_total, 13900);
+  assert.deepEqual(h.requests[0].params.line_items.map(line => [line.quantity, line.price_data.unit_amount]), [[2, 4500], [1, 4900]]);
 });
 test('Pearl Drift checkout charges CA$62 plus CA$10 shipping and accepts Canadian delivery only', async () => {
   const h = harness({ ...config, shippingCents: 1000 });
