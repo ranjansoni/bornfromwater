@@ -5,6 +5,9 @@ export const BRACELET_SIZES = [
 ] as const;
 export type BraceletSize = typeof BRACELET_SIZES[number]['value'];
 export const DEFAULT_SIZE: BraceletSize = 'medium';
+export function fixedBraceletSize(slug: string): BraceletSize | null {
+  return slug === 'ocean-whisper' ? 'small' : null;
+}
 export function isBraceletSize(value: unknown): value is BraceletSize {
   return BRACELET_SIZES.some(size => size.value === value);
 }

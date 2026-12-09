@@ -1,4 +1,4 @@
-import { DEFAULT_SIZE, isBraceletSize, cartLineKey, type BraceletSize } from "./bracelet-sizes";
+import { DEFAULT_SIZE, fixedBraceletSize, isBraceletSize, cartLineKey, type BraceletSize } from "./bracelet-sizes";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createHash } from "node:crypto";
 import { type Product } from "@/lib/products";
@@ -47,8 +47,9 @@ export function validateCart(items: unknown, products: Product[]): {
       throw new Error("The cart contains an invalid item.");
     }
 
-    const size = "size" in item ? item.size : DEFAULT_SIZE;
-    if (!isBraceletSize(size) || seen.has(cartLineKey(item.slug, size))) {
+    const fixedSize = fixedBraceletSize(item.slug);
+    const size = "size" in item ? item.size : fixedSize ?? DEFAULT_SIZE;
+    if (!isBraceletSize(size) || (fixedSize && size !== fixedSize) || seen.has(cartLineKey(item.slug, size))) {
       throw new Error("The cart contains an invalid size or duplicate item.");
     }
 
