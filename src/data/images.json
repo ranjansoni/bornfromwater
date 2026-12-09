@@ -318,68 +318,271 @@
     }
   ],
   "aquamarine-tide": [
-    { "file": "img-8638.jpeg", "kind": "photo" },
-    { "file": "img-8637.jpeg", "kind": "photo" },
-    { "file": "06.jpg", "kind": "photo" },
-    { "file": "img-8991.jpeg", "kind": "photo" },
-    { "file": "04.jpg", "kind": "photo" },
-    { "file": "08.jpg", "kind": "photo" },
-    { "file": "img-8631.jpeg", "kind": "photo" },
-    { "file": "11.jpg", "kind": "photo" },
-    { "file": "01.jpg", "kind": "photo" },
-    { "file": "07.jpg", "kind": "photo" },
-    { "file": "03.jpg", "kind": "photo" },
-    { "file": "flatlay-03.png", "kind": "photo" }
+    {
+      "file": "img-8638.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "img-8637.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "06.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "img-8991.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "04.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "08.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "img-8631.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "11.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "01.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "07.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "03.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "flatlay-03.png",
+      "kind": "photo"
+    }
   ],
   "amethyst-tide": [
-    { "file": "02-cropped.png", "kind": "photo" },
-    { "file": "01.jpg", "kind": "photo" },
-    { "file": "03.jpg", "kind": "photo" },
-    { "file": "04.jpg", "kind": "photo" },
-    { "file": "05.jpg", "kind": "photo" },
-    { "file": "06.jpg", "kind": "photo" },
-    { "file": "07.jpg", "kind": "photo" },
-    { "file": "12.jpg", "kind": "photo" },
-    { "file": "13.jpg", "kind": "photo" },
-    { "file": "15.jpg", "kind": "photo" },
-    { "file": "amethyst-gym.png", "kind": "photo" },
-    { "file": "amethyst-work.png", "kind": "photo" },
-    { "file": "amethyst-gift-box.png", "kind": "photo" }
+    {
+      "file": "02-cropped.png",
+      "kind": "photo"
+    },
+    {
+      "file": "01.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "03.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "04.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "05.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "06.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "07.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "12.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "13.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "15.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "amethyst-gym.png",
+      "kind": "photo"
+    },
+    {
+      "file": "amethyst-work.png",
+      "kind": "photo"
+    },
+    {
+      "file": "amethyst-gift-box.png",
+      "kind": "photo"
+    }
   ],
   "pearl-drift": [
-    { "file": "06.png", "kind": "photo" },
-    { "file": "01.jpg", "kind": "photo" },
-    { "file": "02.jpg", "kind": "photo" },
-    { "file": "03.jpg", "kind": "photo" },
-    { "file": "plaster-hand-01.png", "kind": "photo" },
-    { "file": "plaster-hand-02.png", "kind": "photo" },
-    { "file": "plaster-hand-03.png", "kind": "photo" },
-    { "file": "05.png", "kind": "graphic" },
-    { "file": "07.png", "kind": "graphic" },
-    { "file": "08.png", "kind": "graphic" },
-    { "file": "img-9251.jpeg", "kind": "photo" }
+    {
+      "file": "06.png",
+      "kind": "photo"
+    },
+    {
+      "file": "01.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "02.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "03.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "plaster-hand-01.png",
+      "kind": "photo"
+    },
+    {
+      "file": "plaster-hand-02.png",
+      "kind": "photo"
+    },
+    {
+      "file": "plaster-hand-03.png",
+      "kind": "photo"
+    },
+    {
+      "file": "05.png",
+      "kind": "graphic"
+    },
+    {
+      "file": "07.png",
+      "kind": "graphic"
+    },
+    {
+      "file": "08.png",
+      "kind": "graphic"
+    },
+    {
+      "file": "img-9251.jpeg",
+      "kind": "photo"
+    }
   ],
   "still-within": [
-    { "file": "05-updated.webp", "kind": "photo" },
-    { "file": "01.webp", "kind": "photo" },
-    { "file": "02.webp", "kind": "photo" },
-    { "file": "03-updated.webp", "kind": "photo" },
-    { "file": "closeup-01.jpeg", "kind": "photo" },
-    { "file": "closeup-02.jpeg", "kind": "photo" },
-    { "file": "ceramic-hand-01.png", "kind": "photo" },
-    { "file": "ceramic-hand-02.png", "kind": "photo" },
-    { "file": "gift-box.png", "kind": "photo" }
+    {
+      "file": "05-updated.webp",
+      "kind": "photo"
+    },
+    {
+      "file": "01.webp",
+      "kind": "photo"
+    },
+    {
+      "file": "02.webp",
+      "kind": "photo"
+    },
+    {
+      "file": "03-updated.webp",
+      "kind": "photo"
+    },
+    {
+      "file": "closeup-01.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "closeup-02.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "ceramic-hand-01.png",
+      "kind": "photo"
+    },
+    {
+      "file": "ceramic-hand-02.png",
+      "kind": "photo"
+    },
+    {
+      "file": "gift-box.png",
+      "kind": "photo"
+    }
   ],
   "sole": [
-    { "file": "img-9480.jpeg", "kind": "photo" },
-    { "file": "img-9485.jpeg", "kind": "photo" },
-    { "file": "img-9637.jpeg", "kind": "photo" },
-    { "file": "img-9634.jpeg", "kind": "photo" },
-    { "file": "img-9632.jpeg", "kind": "photo" },
-    { "file": "sole-gold-bead-detail.png", "kind": "photo" },
-    { "file": "sole-wrist-pink-box.png", "kind": "photo" },
-    { "file": "sole-wellness-fitness-montage.png", "kind": "graphic" },
-    { "file": "sole-jewelry-gift-set.png", "kind": "photo" },
-    { "file": "sole-blush-gift-set.png", "kind": "graphic" }
+    {
+      "file": "img-9480.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "img-9485.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "img-9637.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "img-9634.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "img-9632.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "sole-gold-bead-detail.png",
+      "kind": "photo"
+    },
+    {
+      "file": "sole-wrist-pink-box.png",
+      "kind": "photo"
+    },
+    {
+      "file": "sole-wellness-fitness-montage.png",
+      "kind": "graphic"
+    },
+    {
+      "file": "sole-jewelry-gift-set.png",
+      "kind": "photo"
+    },
+    {
+      "file": "sole-blush-gift-set.png",
+      "kind": "graphic"
+    }
+  ],
+  "ocean-whisper": [
+    {
+      "file": "750d26c1-04dc-4928-8824-d9da86af2b67_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "6c3b43e2-9223-4bc5-842d-4a832354d9c5_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "dfd07b0c-e4f5-4ab2-ac17-995fd1b129f1_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "f3bfee13-d4b5-46eb-b8c4-990fffd93a46_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "53ed31d0-ec2a-40e2-b6b2-4ed500ddd73f_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "708771b2-81ed-424e-a3f5-d30d7967b72f_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "829a414e-cdf6-465a-be34-b1df55f1ac12_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "c36c31a4-8876-4916-910c-b2cb91fd4b3e_1_201_a.jpeg",
+      "kind": "photo"
+    },
+    {
+      "file": "d0c9f190-c243-4eab-b2a5-92199284963a_1_206_a.jpeg",
+      "kind": "photo"
+    }
   ]
 }

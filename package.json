@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/publish-ocean-whisper.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "node --import tsx --conditions=react-server --test tests/*.test.mjs",

@@ -1,5 +1,27 @@
 [
   {
+    "slug": "ocean-whisper",
+    "name": "Ocean Whisper Bracelet",
+    "collection": "signature",
+    "stone": "Aquamarine + pearl",
+    "price": "CA$45.00",
+    "priceCents": 4500,
+    "sku": "BFW-OCEAN-WHISPER",
+    "blurb": "Faceted aquamarine, a pearl, and a little ocean calm.",
+    "description": "Ocean Whisper pairs faceted aquamarine gemstones with a pearl, a delicate charm, and 14k gold-filled findings. Made in a standard 6.5-inch size, it carries the soft colours and quiet beauty of the sea.",
+    "meaning": "Inspired by the quiet rhythm of the sea, Ocean Whisper speaks to the strength found in gentleness. The soft blue of aquamarine reflects a sense of openness and ease, while the pearl offers a quiet point of light. Together, they are a reminder to listen inward, move at your own pace, and meet each new tide with a steady heart.",
+    "images": [],
+    "placeholder": false,
+    "story": {
+      "title": "The sea, softly spoken",
+      "paragraphs": [
+        "There are moments by the ocean when everything grows quiet. The water catches the light, a small wave folds onto the shore, and for a little while there is nowhere else you need to be. Ocean Whisper is inspired by that feeling.",
+        "Faceted aquamarine holds the soft blue of sunlit water, while a pearl brings a gentle point of light. A delicate charm and warm 14k gold-filled details finish the piece without taking away from its quiet character.",
+        "Wear it as a small pause in a busy day — a little of the ocean to carry with you, and a reminder to make room for calm."
+      ]
+    }
+  },
+  {
     "slug": "new-beginnings",
     "name": "New Beginnings Bracelet",
     "collection": "signature",

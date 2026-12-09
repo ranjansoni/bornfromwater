@@ -7,7 +7,7 @@ import { cardImage, formatCad, type Collection, type Product } from "@/lib/produ
 
 type Filter = Collection | "all";
 const featuredProductSlugs = ["pearl-drift", "still-within"];
-const newProductSlugs = [...featuredProductSlugs, "sole"];
+const newProductSlugs = [...featuredProductSlugs, "sole", "ocean-whisper"];
 
 const headings: Record<Filter, string> = {
   all: "All pieces",
@@ -81,12 +81,14 @@ export function ProductGrid({
   initialFilter = "all",
   heading,
   showFullImages = false,
+  featuredSlugs = featuredProductSlugs,
 }: {
   products: Product[];
   filterable?: boolean;
   initialFilter?: Filter;
   heading?: string;
   showFullImages?: boolean;
+  featuredSlugs?: string[];
 }) {
   const [filter, setFilter] = useState<Filter>(initialFilter);
 
@@ -95,8 +97,8 @@ export function ProductGrid({
       ? products
       : products.filter((p) => p.collection === filter)
     : products;
-  const featured = featuredProductSlugs.flatMap((slug) => shown.filter((product) => product.slug === slug));
-  const ordered = [...featured, ...shown.filter((product) => !featuredProductSlugs.includes(product.slug))];
+  const featured = featuredSlugs.flatMap((slug) => shown.filter((product) => product.slug === slug));
+  const ordered = [...featured, ...shown.filter((product) => !featuredSlugs.includes(product.slug))];
 
   const chips: Filter[] = ["all", "signature", "tide"];
 

@@ -52,7 +52,13 @@ export default async function ProductPage({ params }: Params) {
     ? product.stone.replace(/ \+ freshwater pearl$/i, "")
     : product.stone;
 
-  const specs = [
+  const specs = product.slug === "ocean-whisper" ? [
+    { label: "Gemstones", value: "Faceted aquamarine gemstones" },
+    { label: "Pearl", value: "One pearl" },
+    { label: "Charm", value: "One charm" },
+    { label: "Findings", value: "14k gold-filled" },
+    { label: "Sizing", value: "6.5 inches · Standard size" },
+  ] : [
     { label: "Metal", value: "Genuine 14K Gold-Filled — Not Gold-Plated" },
     ...(product.slug === "pearl-drift"
       ? [
@@ -250,7 +256,7 @@ export default async function ProductPage({ params }: Params) {
           {product.slug !== "still-within" && (product.slug === "pearl-drift" && storySection ? storySection : (
             <div className="rule-t w-full pt-5">
               <p className="text-[13px] font-extrabold tracking-[0.12em] uppercase">
-                {product.slug === "sole" ? "The meaning" : "The stone"}
+                {product.slug === "sole" || product.slug === "ocean-whisper" ? "The meaning" : "The stone"}
               </p>
               <p className="mt-3 max-w-[52ch] whitespace-pre-line text-[15px] leading-[1.6] text-mid">
                 {product.meaning}

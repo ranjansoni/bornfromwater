@@ -4,8 +4,13 @@ import { validateCart } from '../src/lib/orders.ts';
 import { products } from '../src/lib/catalog-seed.ts';
 import { cartKey, shouldClearPaidCart } from '../src/lib/checkout-attempt.ts';
 import { cartSnapshot, cartFingerprint } from '../src/lib/cart-activity.ts';
-const slug = products[0].slug;
+const slug = 'new-beginnings';
 const item = (size, quantity = 1) => ({ slug, size, quantity });
+test('Ocean Whisper uses its fixed 6.5-inch size and rejects other sizes', () => {
+  assert.equal(validateCart([{ slug: 'ocean-whisper', quantity: 1 }], products).lines[0].size, 'small');
+  assert.equal(validateCart([{ slug: 'ocean-whisper', size: 'small', quantity: 1 }], products).lines[0].size, 'small');
+  for (const size of ['medium', 'large']) assert.throws(() => validateCart([{ slug: 'ocean-whisper', size, quantity: 1 }], products));
+});
 test('legacy carts default to medium and duplicate size variants are rejected', () => {
   assert.equal(validateCart([{ slug, quantity: 1 }], products).lines[0].size, 'medium');
   assert.throws(() => validateCart([item('small'), item('small')], products));

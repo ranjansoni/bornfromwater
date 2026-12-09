@@ -44,7 +44,7 @@ const reviews = [
 
 export default async function Home() {
   const liveProducts = await getPublicCatalog();
-  // ProductGrid pins Pearl Drift and Still Within first; place Solé next.
+  // The home grid features Ocean Whisper first, then the existing featured pieces.
   const homeProducts = [
     ...liveProducts.filter(product => product.slug === "sole"),
     ...liveProducts.filter(product => product.slug !== "sole"),
@@ -87,7 +87,7 @@ export default async function Home() {
 
       <div id="shop" className="scroll-mt-6">
         <ProductGrid products={homeProducts} filterable={TIDE_LIVE} heading="Find your everyday piece"
-          showFullImages />
+          showFullImages featuredSlugs={["ocean-whisper", "pearl-drift", "still-within"]} />
       </div>
 
       {/* Collection split */}
