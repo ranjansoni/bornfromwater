@@ -1,5 +1,27 @@
 [
   {
+    "slug": "tide-bloom",
+    "name": "Tide Bloom Bracelet",
+    "collection": "tide",
+    "stone": "Amethyst + pearl",
+    "price": "CA$49.00",
+    "priceCents": 4900,
+    "sku": "BFW-TIDE-BLOOM",
+    "blurb": "Amethyst blossoms and pearl, finished with 14k gold findings.",
+    "description": "Tide Bloom pairs flower-like clusters of amethyst gemstones with pearl and 14k gold findings, including the clasp, chain, and gold beads. Made in a standard 6.5-inch size, it celebrates the small blooms that find their place beside the sea.",
+    "meaning": "Tide Bloom celebrates the beauty of opening up in your own time. Its purple blossoms echo the small flowers that flourish along the shore, while pearl accents catch the light between them. A piece for welcoming change, finding beauty in the everyday, and allowing yourself room to bloom.",
+    "story": {
+      "title": "Bloom in your own time",
+      "paragraphs": [
+        "Along the shore, small flowers open between salt air and shifting tides. They grow at their own pace, finding a place to bloom in a landscape that is always changing. Tide Bloom takes its inspiration from that quiet persistence.",
+        "Amethyst gemstones form little blossoms along the bracelet, with pearl bringing a soft contrast. The clasp, chain, and gold beads are 14k gold findings. Together, they hold the colours of a coastal garden — a touch of bloom, a trace of the sea.",
+        "Wear it to mark a new season, celebrate your own growth, or simply bring a little colour to an ordinary day."
+      ]
+    },
+    "images": [],
+    "placeholder": false
+  },
+  {
     "slug": "ocean-whisper",
     "name": "Ocean Whisper Bracelet",
     "collection": "signature",
