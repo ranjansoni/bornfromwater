@@ -87,7 +87,7 @@ export default async function Home() {
 
       <div id="shop" className="scroll-mt-6">
         <ProductGrid products={homeProducts} filterable={TIDE_LIVE} heading="Find your everyday piece"
-          showFullImages featuredSlugs={["ocean-whisper", "pearl-drift", "still-within"]} />
+          showFullImages featuredSlugs={["ocean-whisper", "pearl-drift", "still-within", "tide-bloom"]} />
       </div>
 
       {/* Collection split */}
