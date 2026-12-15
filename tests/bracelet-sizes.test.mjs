@@ -6,11 +6,13 @@ import { cartKey, shouldClearPaidCart } from '../src/lib/checkout-attempt.ts';
 import { cartSnapshot, cartFingerprint } from '../src/lib/cart-activity.ts';
 const slug = 'new-beginnings';
 const item = (size, quantity = 1) => ({ slug, size, quantity });
-test('Ocean Whisper uses its fixed 6.5-inch size and rejects other sizes', () => {
-  assert.equal(validateCart([{ slug: 'ocean-whisper', quantity: 1 }], products).lines[0].size, 'small');
-  assert.equal(validateCart([{ slug: 'ocean-whisper', size: 'small', quantity: 1 }], products).lines[0].size, 'small');
-  for (const size of ['medium', 'large']) assert.throws(() => validateCart([{ slug: 'ocean-whisper', size, quantity: 1 }], products));
-});
+for (const fixedSlug of ['ocean-whisper', 'tide-bloom']) {
+  test(fixedSlug + ' uses its fixed 6.5-inch size and rejects other sizes', () => {
+    assert.equal(validateCart([{ slug: fixedSlug, quantity: 1 }], products).lines[0].size, 'small');
+    assert.equal(validateCart([{ slug: fixedSlug, size: 'small', quantity: 1 }], products).lines[0].size, 'small');
+    for (const size of ['medium', 'large']) assert.throws(() => validateCart([{ slug: fixedSlug, size, quantity: 1 }], products));
+  });
+}
 test('legacy carts default to medium and duplicate size variants are rejected', () => {
   assert.equal(validateCart([{ slug, quantity: 1 }], products).lines[0].size, 'medium');
   assert.throws(() => validateCart([item('small'), item('small')], products));
