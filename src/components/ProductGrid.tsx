@@ -7,7 +7,7 @@ import { cardImage, formatCad, type Collection, type Product } from "@/lib/produ
 
 type Filter = Collection | "all";
 const featuredProductSlugs = ["pearl-drift", "still-within"];
-const newProductSlugs = [...featuredProductSlugs, "sole", "ocean-whisper"];
+const newProductSlugs = ["ocean-whisper", "tide-bloom"];
 
 const headings: Record<Filter, string> = {
   all: "All pieces",
