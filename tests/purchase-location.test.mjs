@@ -76,9 +76,10 @@ test('the initial storefront disables purchase controls outside Canada without h
     import { AddToCartButton } from './src/components/AddToCartButton.tsx';
     import { products } from './src/lib/catalog-seed.ts';
     import { PathnameContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime.js';
+    const product = products.find(product => product.slug === 'new-beginnings');
     const render = allowed => renderToStaticMarkup(React.createElement(PathnameContext.Provider, { value: '/' }, React.createElement(StoreShell, {
       products, purchaseEligibility: { allowed, message: allowed ? null : 'Shopping is currently available only to customers in Canada.' }
-    }, React.createElement('section', null, React.createElement('h1', null, products[0].name), React.createElement(AddToCartButton, { slug: products[0].slug })))));
+    }, React.createElement('section', null, React.createElement('h1', null, product.name), React.createElement(AddToCartButton, { slug: product.slug })))));
     console.log(JSON.stringify({ canada: render(true), blocked: render(false) }));
   `], { encoding: 'utf8' }));
   assert.match(rendered.blocked, /New Beginnings Bracelet/);
