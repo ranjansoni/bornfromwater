@@ -190,7 +190,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="rule-b grid grid-cols-1 md:grid-cols-2" aria-labelledby="out-in-the-world-title">
+      <section id="out-in-the-world" className="rule-b grid grid-cols-1 md:grid-cols-2" aria-labelledby="out-in-the-world-title">
         <div className="flex flex-col justify-center px-6 py-12 md:px-12 md:py-16 md:rule-r">
           <p className="text-[12px] font-extrabold tracking-[0.16em] text-accent-700 uppercase">
             ♡ Out in the World
@@ -202,24 +202,39 @@ export default async function Home() {
             From our hands to yours. A glimpse of Born From Water in everyday moments.
           </p>
         </div>
-        <figure className="flex flex-col items-center px-6 py-10 md:px-12 md:py-14">
-          <Link href="/shop/amethyst-tide" className="block w-full max-w-[440px]">
-            <Image
-              src="/site/out-in-the-world-amethyst-tide.jpg"
-              alt="Amethyst Tide bracelet with a freshwater pearl and purple gemstones worn on a wrist"
-              width={1200}
-              height={1600}
-              sizes="(max-width: 768px) 100vw, 440px"
-              className="h-auto w-full"
-            />
-          </Link>
-          <figcaption className="mt-4 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-3 text-[12px] font-extrabold tracking-[0.1em] uppercase">
-            <span>01 / Amethyst Tide bracelet</span>
-            <Link href="/shop/amethyst-tide" className="text-accent-700 hover:underline">
-              View the piece →
+        <div className="grid grid-cols-1 gap-8 px-6 py-10 sm:grid-cols-2 md:px-8 md:py-14">
+          <figure className="flex flex-col items-center">
+            <Link href="/shop/amethyst-tide" className="block w-full max-w-[440px]">
+              <Image
+                src="/site/out-in-the-world-amethyst-tide.jpg"
+                alt="Amethyst Tide bracelet with a freshwater pearl and purple gemstones worn on a wrist"
+                width={1200}
+                height={1600}
+                sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
+                className="h-auto w-full"
+              />
             </Link>
-          </figcaption>
-        </figure>
+            <figcaption className="mt-4 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-3 text-[12px] font-extrabold tracking-[0.1em] uppercase">
+              <span>01 / Amethyst Tide bracelet</span>
+              <Link href="/shop/amethyst-tide" className="text-accent-700 hover:underline">
+                View the piece →
+              </Link>
+            </figcaption>
+          </figure>
+          <figure className="flex flex-col items-center">
+            <Image
+              src="/site/out-in-the-world-blue-bracelet.jpg"
+              alt="Pale blue gemstone and pearl bracelet worn with a bracelet stack outdoors"
+              width={665}
+              height={1182}
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
+              className="h-auto w-full max-w-[440px]"
+            />
+            <figcaption className="mt-4 w-full max-w-[440px] text-[12px] font-extrabold tracking-[0.1em] uppercase">
+              02 / Everyday moments
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section className="rule-b grid grid-cols-1 md:grid-cols-[1fr_1.1fr]">
