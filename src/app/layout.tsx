@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import localFont from "next/font/local";
 import { StoreAnalytics } from "@/components/StoreAnalytics";
 import { StoreShell } from "@/components/StoreShell";
 import "./globals.css";
@@ -9,9 +9,10 @@ import { purchaseEligibility } from '@/lib/purchase-location';
 import { shippingConfiguration } from '@/lib/shipping-config';
 export const dynamic = "force-dynamic";
 
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const archivo = localFont({
+  src: "./fonts/archivo-variable.ttf",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-archivo",
   display: "swap",
 });
