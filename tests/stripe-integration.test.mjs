@@ -180,7 +180,7 @@ test('concurrent requests create one order and reuse frozen Session parameters',
   assert.equal(persisted.stripeAccountId, accountId);
 });
 
-for (const [slug, name, cents] of [['ocean-whisper', 'Ocean Whisper', 4500], ['tide-bloom', 'Tide Bloom', 4900]]) {
+for (const [slug, name, cents] of [['ocean-whisper', 'Ocean Whisper', 4500], ['tide-bloom', 'Tide Bloom', 4900], ['rosewater-pearl', 'Rosewater Pearl', 4500]]) {
 test(`${name} checkout preserves its price and 6.5 inches through signed payment confirmation`, async () => {
   const h = harness({ ...config, shippingCents: 0 });
   const ocean = products.find(p => p.slug === slug);

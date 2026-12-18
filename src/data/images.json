@@ -614,5 +614,43 @@
       "file": "09.jpg",
       "kind": "photo"
     }
+  ],
+  "rosewater-pearl": [
+    {
+      "file": "04-cropped-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "02-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "03-no-necklace.png",
+      "kind": "photo"
+    },
+    {
+      "file": "05-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "06-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "07-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "08-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "09-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "10-enhanced.jpg",
+      "kind": "photo"
+    }
   ]
 }
