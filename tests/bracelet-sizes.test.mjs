@@ -6,7 +6,7 @@ import { cartKey, shouldClearPaidCart } from '../src/lib/checkout-attempt.ts';
 import { cartSnapshot, cartFingerprint } from '../src/lib/cart-activity.ts';
 const slug = 'new-beginnings';
 const item = (size, quantity = 1) => ({ slug, size, quantity });
-for (const fixedSlug of ['ocean-whisper', 'tide-bloom']) {
+for (const fixedSlug of ['ocean-whisper', 'tide-bloom', 'rosewater-pearl']) {
   test(fixedSlug + ' uses its fixed 6.5-inch size and rejects other sizes', () => {
     assert.equal(validateCart([{ slug: fixedSlug, quantity: 1 }], products).lines[0].size, 'small');
     assert.equal(validateCart([{ slug: fixedSlug, size: 'small', quantity: 1 }], products).lines[0].size, 'small');
