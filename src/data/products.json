@@ -1,5 +1,27 @@
 [
   {
+    "slug": "rosewater-pearl",
+    "name": "Rosewater Pearl Bracelet",
+    "collection": "tide",
+    "stone": "Rose quartz + pearl",
+    "price": "CA$45.00",
+    "priceCents": 4500,
+    "sku": "BFW-ROSEWATER-PEARL",
+    "blurb": "Soft pink rose quartz and pearl, touched with the warmth of gold.",
+    "description": "Rosewater Pearl pairs rose quartz gemstones with pearl accents and a 14k gold-filled clasp, chain, and gold beads. Made in a standard 6.5-inch size, it brings together soft pink colour, gentle lustre, and warm gold details.",
+    "meaning": "Rosewater Pearl celebrates warmth without hesitation and softness without apology. Its blush-pink rose quartz and luminous pearls reflect the beauty of staying open — to love, to possibility, and to the person you are becoming. A piece to mark affection, honour a meaningful connection, or simply choose something beautiful for yourself.",
+    "story": {
+      "title": "A softer kind of strength",
+      "paragraphs": [
+        "At the water’s edge, the last light of the day turns everything a little softer. Pink settles across the surface, the tide catches a quiet shimmer, and even the smallest details seem worth pausing for. Rosewater Pearl is inspired by that meeting of warmth and light.",
+        "Rose quartz brings a delicate blush, while pearl accents offer a soft lustre between the stones. A 14k gold-filled clasp, chain, and gold beads add warmth to a piece that feels light, personal, and easy to wear.",
+        "Give it to someone whose presence brings warmth to your days, or wear it as a gesture of kindness towards yourself. Some of the things we treasure most speak softly."
+      ]
+    },
+    "images": [],
+    "placeholder": false
+  },
+  {
     "slug": "tide-bloom",
     "name": "Tide Bloom Bracelet",
     "collection": "tide",
