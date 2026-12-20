@@ -617,6 +617,10 @@
   ],
   "rosewater-pearl": [
     {
+      "file": "05-enhanced.jpg",
+      "kind": "photo"
+    },
+    {
       "file": "04-cropped-enhanced.jpg",
       "kind": "photo"
     },
@@ -626,10 +630,6 @@
     },
     {
       "file": "03-no-necklace.png",
-      "kind": "photo"
-    },
-    {
-      "file": "05-enhanced.jpg",
       "kind": "photo"
     },
     {
