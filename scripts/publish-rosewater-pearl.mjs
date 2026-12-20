@@ -12,8 +12,10 @@ export async function publishRosewaterPearl(env, query) {
   if (!['BFW-SOLE', 'BFW-PEARL-DRIFT'].every(sku => expected.some(row => row.sku === sku))) {
     throw new Error('The production catalogue identity check failed.');
   }
-  const migration = await readFile(new URL('../src/db/migrations/025-rosewater-pearl.sql', import.meta.url), 'utf8');
-  await query(migration);
+  for (const file of ['025-rosewater-pearl.sql', '026-rosewater-pearl-gallery.sql']) {
+    const migration = await readFile(new URL(`../src/db/migrations/${file}`, import.meta.url), 'utf8');
+    await query(migration);
+  }
   const rows = await query("SELECT slug FROM catalog_products WHERE slug = 'rosewater-pearl'");
   if (rows.length !== 1) throw new Error('Rosewater Pearl was not added to the catalogue.');
   return { skipped: false };
