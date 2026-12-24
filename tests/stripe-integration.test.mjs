@@ -218,6 +218,46 @@ test(`${name} quantities and mixed carts use server prices and reject unsupporte
   assert.deepEqual(h.requests[0].params.line_items.map(line => [line.quantity, line.price_data.unit_amount]), [[2, cents], [1, 4900]]);
 });
 }
+for (const [size, label] of [['small', '6.5″'], ['medium', '7″'], ['large', '7.5″']]) {
+  test(`Midnight Tide size ${label} preserves CA$52, Canadian delivery and signed payment confirmation`, async () => {
+    const h = harness({ ...config, ...shippingConfiguration({ STRIPE_SHIPPING_COUNTRIES: 'CA', FREE_SHIPPING_OFFER_ENABLED: 'true' }) });
+    const body = { checkoutId, items: [{ slug: 'midnight-tide', size, quantity: 1, priceCents: 1 }], expectedPrices: { 'midnight-tide': 5200 } };
+    for (const country of ['US', 'GB', 'IN', '']) {
+      assert.equal((await handleCheckout(request(body, country), h.checkoutDeps)).status, 403);
+    }
+    assert.equal(h.requests.length, 0);
+    assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+    const params = h.requests[0].params;
+    assert.equal(params.mode, 'payment');
+    assert.equal(params.ui_mode, 'hosted_page');
+    assert.equal(params.line_items[0].price_data.unit_amount, 5200);
+    assert.equal(params.line_items[0].price_data.currency, 'cad');
+    assert.equal(params.line_items[0].price_data.product_data.description, 'Bracelet size: ' + label);
+    assert.deepEqual(params.shipping_address_collection.allowed_countries, ['CA']);
+    assert.equal(params.shipping_options[0].shipping_rate_data.fixed_amount.amount, 0);
+    assert.equal(h.current.amount_total, 5200);
+    assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+    assert.equal(h.requests.length, 1);
+    h.current = { ...h.current, status: 'complete', payment_status: 'unpaid' };
+    assert.equal((await handleStripeWebhook(webhookRequest('checkout.session.completed', h.current), h.deps)).status, 200);
+    assert.equal((await store.getOrderByCheckoutRequest(checkoutId)).paymentStatus, 'processing');
+    h.current = { ...h.current, payment_status: 'paid' };
+    assert.equal((await handleStripeWebhook(webhookRequest('checkout.session.async_payment_succeeded', h.current), h.deps)).status, 200);
+    const paid = await store.getOrderByCheckoutRequest(checkoutId);
+    assert.equal(paid.paymentStatus, 'approved');
+    assert.equal(paid.paidTotalCents, 5200);
+    assert.equal(paid.validatedCart[0].size, size);
+  });
+}
+test('Midnight Tide mixed quantities preserve sizes, server prices and reject invalid sizing', async () => {
+  const h = harness({ ...config, shippingCents: 0 });
+  assert.equal((await handleCheckout(request({ checkoutId, items: [{ slug: 'midnight-tide', size: 'invalid', quantity: 1 }] }), h.checkoutDeps)).status, 400);
+  assert.equal(h.requests.length, 0);
+  const body = { checkoutId, items: [{ slug: 'midnight-tide', size: 'small', quantity: 2 }, { slug: 'midnight-tide', size: 'large', quantity: 1 }, { slug: 'rosewater-pearl', size: 'small', quantity: 1 }] };
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  assert.equal(h.current.amount_total, 20100);
+  assert.deepEqual(h.requests[0].params.line_items.map(line => [line.quantity, line.price_data.unit_amount]), [[2, 5200], [1, 5200], [1, 4500]]);
+});
 test('Pearl Drift checkout charges CA$62 plus CA$10 shipping and accepts Canadian delivery only', async () => {
   const h = harness({ ...config, shippingCents: 1000 });
   const pearl = products.find(p => p.slug === 'pearl-drift');

@@ -52,7 +52,12 @@ export default async function ProductPage({ params }: Params) {
     ? product.stone.replace(/ \+ freshwater pearl$/i, "")
     : product.stone;
 
-  const specs = product.slug === "rosewater-pearl" ? [
+  const specs = product.slug === "midnight-tide" ? [
+    { label: "Gemstones", value: "Black tourmaline gemstones" },
+    { label: "Pearl", value: "Freshwater pearl" },
+    { label: "Findings", value: "14k gold-filled findings with a spring clasp" },
+    { label: "Sizing", value: "Choose your size: 6.5, 7, or 7.5 inches · Adjustable chain" },
+  ] : product.slug === "rosewater-pearl" ? [
     { label: "Gemstones", value: "Rose quartz gemstones" },
     { label: "Pearls", value: "Pearl accents" },
     { label: "Findings", value: "14k gold-filled clasp, chain, and gold beads" },
@@ -103,7 +108,7 @@ export default async function ProductPage({ params }: Params) {
       .filter((i) => i.kind === "photo")
       .map((i) => `https://bornfromwater.ca${i.src}`),
     brand: { "@type": "Brand", name: "Born From Water" },
-    material: product.slug === "tide-bloom" ? "Amethyst, pearl, 14k gold findings" : "14k gold-filled",
+    material: product.slug === "midnight-tide" ? "Black tourmaline, freshwater pearl, 14k gold-filled findings" : product.slug === "tide-bloom" ? "Amethyst, pearl, 14k gold findings" : "14k gold-filled",
     offers: {
       "@type": "Offer",
       url: `https://bornfromwater.ca/shop/${product.slug}`,
@@ -266,7 +271,7 @@ export default async function ProductPage({ params }: Params) {
           {product.slug !== "still-within" && (product.slug === "pearl-drift" && storySection ? storySection : (
             <div className="rule-t w-full pt-5">
               <p className="text-[13px] font-extrabold tracking-[0.12em] uppercase">
-                {product.slug === "sole" || product.slug === "ocean-whisper" || product.slug === "tide-bloom" || product.slug === "rosewater-pearl" ? "The meaning" : "The stone"}
+                {product.slug === "sole" || product.slug === "ocean-whisper" || product.slug === "tide-bloom" || product.slug === "rosewater-pearl" || product.slug === "midnight-tide" ? "The meaning" : "The stone"}
               </p>
               <p className="mt-3 max-w-[52ch] whitespace-pre-line text-[15px] leading-[1.6] text-mid">
                 {product.meaning}
