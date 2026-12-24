@@ -33,29 +33,35 @@ const aquamarineWristLeadMigration = await readFile(new URL('../src/db/migration
 const pearlBoxMigration = await readFile(new URL('../src/db/migrations/020-pearl-drift-box-image.sql', import.meta.url), 'utf8');
 const pureHeartLeadMigration = await readFile(new URL('../src/db/migrations/021-pure-heart-wrist-lead.sql', import.meta.url), 'utf8');
 const soleMigration = await readFile(new URL('../src/db/migrations/022-sole.sql', import.meta.url), 'utf8');
+await db.exec(migration);
+const historicalGalleries = new Map((await db.query('SELECT slug, images FROM catalog_products')).rows.map(row => [row.slug, row.images]));
+const originalGallerySlugs = new Set(['new-beginnings', 'pure-heart', 'ocean-mist', 'protection', 'crystal-tide', 'quiet-strength', 'peridot-tide']);
+const recentMigrations = await Promise.all(['023-ocean-whisper.sql', '024-tide-bloom.sql', '025-rosewater-pearl.sql', '026-rosewater-pearl-gallery.sql', '027-midnight-tide.sql'].map(file => readFile(new URL('../src/db/migrations/' + file, import.meta.url), 'utf8')));
 const query = { query: async (sql, params) => (await db.query(sql, params)).rows };
 const catalog = createCatalogStore(query);
 const orders = createOrderStore(query);
 const adminConfig = adminConfiguration({ ADMIN_PASSWORD_HASH: await hashAdminPassword('catalogue-test-password-long-enough'),
   ADMIN_SESSION_SECRET: 'catalogue-tests-secret-at-least-32-characters', APP_URL: 'https://shop.example' });
 const cookie = `${adminCookieName(adminConfig)}=${createAdminSession(adminConfig)}`;
-const original = products[0];
+const original = products.find(product => product.slug === 'new-beginnings');
 const fields = (p = original, overrides = {}) => ({ name: p.name, price: (p.priceCents / 100).toFixed(2),
   collection: p.collection, stone: p.stone, blurb: p.blurb, description: p.description, meaning: p.meaning,
   storyTitle: p.story?.title ?? '', storyText: p.story?.paragraphs.join('\n\n') ?? '',
   availability: 'active', sortOrder: 0, version: 1, ...overrides });
 const request = (value, headers = {}) => new Request('https://shop.example/api/admin/products/new-beginnings', {
   method: 'PATCH', headers: { origin: 'https://shop.example', cookie, 'content-type': 'application/json', ...headers }, body: JSON.stringify(value) });
-beforeEach(async () => { await db.exec('TRUNCATE orders, catalog_products CASCADE'); await db.exec(migration); await db.exec(pearlMigration); await db.exec(stillWithinMigration); await db.exec(pearlStoryMigration); await db.exec(aquamarineGalleryMigration); await db.exec(amethystGalleryMigration); await db.exec(stillWithinGalleryMigration); await db.exec(stillWithinGiftBoxMigration); await db.exec(pearlGalleryMigration); await db.exec(pearlLeadImageMigration); await db.exec(stillWithinLeadImageMigration); await db.exec(aquamarineNewImagesMigration); await db.exec(aquamarineMoreImagesMigration); await db.exec(aquamarineWristLeadMigration); await db.exec(pearlBoxMigration); await db.exec(pureHeartLeadMigration); await db.exec(soleMigration); });
+beforeEach(async () => { await db.exec('TRUNCATE orders, catalog_products CASCADE'); await db.exec(migration); await db.exec(pearlMigration); await db.exec(stillWithinMigration); await db.exec(pearlStoryMigration); await db.exec(aquamarineGalleryMigration); await db.exec(amethystGalleryMigration); await db.exec(stillWithinGalleryMigration); await db.exec(stillWithinGiftBoxMigration); await db.exec(pearlGalleryMigration); await db.exec(pearlLeadImageMigration); await db.exec(stillWithinLeadImageMigration); await db.exec(aquamarineNewImagesMigration); await db.exec(aquamarineMoreImagesMigration); await db.exec(aquamarineWristLeadMigration); await db.exec(pearlBoxMigration); await db.exec(pureHeartLeadMigration); await db.exec(soleMigration); for (const sql of recentMigrations) await db.exec(sql); });
 after(() => db.close());
 
-test('catalogue seed preserves every product photograph, word, price and identity', async () => {
+test('catalogue migrations preserve product copy, identity, prices and stored historical galleries', async () => {
   const seeded = await catalog.list(true);
   assert.equal(seeded.length, products.length);
   for (const p of products) {
     const row = seeded.find(r => r.slug === p.slug);
     for (const key of ['slug', 'sku', 'name', 'priceCents', 'collection', 'stone', 'blurb', 'description', 'meaning', 'story', 'images', 'placeholder']) {
-      assert.deepEqual(row[key], p[key], `${p.slug}: ${key}`);
+      // File-manifest-only changes do not rewrite stored legacy galleries.
+      const expected = key === 'images' && originalGallerySlugs.has(p.slug) ? historicalGalleries.get(p.slug) : p[key];
+      assert.deepEqual(row[key], expected, `${p.slug}: ${key}`);
     }
   }
 });
@@ -255,10 +261,11 @@ test('repeatable migration preserves owner edits, photos, historical and pending
   await orders.createPendingOrder(cart.lines, cart.totalCents, randomUUID(), false, config.accountId);
   await db.query("UPDATE orders SET payment_provider='godaddy', payment_status='approved'");
   const before = (await db.query('SELECT * FROM orders')).rows;
+  const originalPhotos = (await catalog.get(original.slug)).images;
   const edited = await catalog.update(original.slug, validateCatalogUpdate(fields(original, { name: 'Owner wording', price: '72.35', availability: 'disabled' })));
   await db.exec(migration); await db.exec(migration);
   assert.deepEqual(await catalog.get(original.slug), edited);
-  assert.deepEqual(edited.images, original.images);
+  assert.deepEqual(edited.images, originalPhotos);
   assert.deepEqual((await db.query('SELECT * FROM orders')).rows, before);
 });
 test('disable and coming soon states hide/block new purchases and can be reversed', async () => {
@@ -279,7 +286,7 @@ test('concurrent editor saves cannot overwrite one another; only successful chan
   ]);
   assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);
   assert.ok(results.find(r => r.status === 'rejected').reason instanceof CatalogConflictError);
-  const audit = (await db.query('SELECT * FROM catalog_product_events')).rows;
+  const audit = (await db.query('SELECT * FROM catalog_product_events WHERE slug=$1', [original.slug])).rows;
   assert.equal(audit.length, 1);
   assert.equal(audit[0].snapshot.name, (await catalog.get(original.slug)).name);
   assert.equal(audit[0].version, 2);
