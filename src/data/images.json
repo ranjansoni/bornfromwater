@@ -652,5 +652,43 @@
       "file": "10-enhanced.jpg",
       "kind": "photo"
     }
+  ],
+  "midnight-tide": [
+    {
+      "file": "07-front-portrait.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "01.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "03.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "04.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "05.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "06.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "08.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "09.jpg",
+      "kind": "photo"
+    },
+    {
+      "file": "10.jpg",
+      "kind": "photo"
+    }
   ]
 }

@@ -1,5 +1,27 @@
 [
   {
+    "slug": "midnight-tide",
+    "name": "Midnight Tide Bracelet",
+    "collection": "tide",
+    "stone": "Black tourmaline + freshwater pearl",
+    "price": "CA$52.00",
+    "priceCents": 5200,
+    "sku": "BFW-MIDNIGHT-TIDE",
+    "blurb": "Black tourmaline, freshwater pearl, and the quiet allure of the sea after dark.",
+    "description": "Midnight Tide pairs black tourmaline gemstones with a freshwater pearl and 14k gold-filled findings, finished with a spring clasp. Choose your size: 6.5, 7, or 7.5 inches. An adjustable chain lets you refine the fit.",
+    "meaning": "Midnight Tide celebrates the strength of knowing yourself. Its black tourmaline and luminous freshwater pearl evoke a shoreline after sunset — a place where stillness can feel expansive and the next horizon remains full of possibility. Wear it to honour your own rhythm and the confidence that comes from within.",
+    "story": {
+      "title": "Where darkness holds the light",
+      "paragraphs": [
+        "After sunset, the ocean takes on a different kind of beauty. The water deepens, the shoreline grows quiet, and a small reflection can draw the eye further than a whole sky of daylight. Midnight Tide is inspired by that contrast.",
+        "Black tourmaline meets the soft glow of a freshwater pearl, with 14k gold-filled details bringing a trace of warmth between them. Finished with a spring clasp and an adjustable chain, the bracelet feels understated and expressive, made to move easily from an ordinary afternoon into an evening of your own making.",
+        "Wear Midnight Tide as a celebration of your quieter side — the depth, intuition, and steady confidence that need no announcement. Some things shine brightest when given a little darkness."
+      ]
+    },
+    "images": [],
+    "placeholder": false
+  },
+  {
     "slug": "rosewater-pearl",
     "name": "Rosewater Pearl Bracelet",
     "collection": "tide",
