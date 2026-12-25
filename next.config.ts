@@ -21,6 +21,9 @@ function contentSecurityPolicy(analytics: boolean) {
 }
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{ source: "/contact-us", destination: "/#contact", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy(true) }] },

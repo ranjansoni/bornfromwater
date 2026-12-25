@@ -9,21 +9,21 @@ const social = [
 export function Footer() {
   return (
     <footer className="bg-deep text-foam">
-      <section className="flex flex-wrap items-end justify-between gap-8 border-b-2 border-foam/25 px-6 py-11 md:px-12">
-        <div>
+      <section id="contact" className="border-b-2 border-foam/25 px-6 py-11 md:px-12">
+        <div className="flex flex-col items-start gap-3">
           <p className="text-[12px] tracking-[0.16em] text-sun uppercase">
-            Contact us
+            Email us
           </p>
-          <h2 className="mt-3 max-w-[22ch] text-[26px] leading-tight font-extrabold tracking-[-0.02em]">
+          <a
+            href="mailto:bornfromwatercanada@gmail.com"
+            className="max-w-full break-all border-2 border-sun bg-sun px-5 py-3 text-[13px] font-extrabold text-deep transition-colors hover:bg-transparent hover:text-sun"
+          >
+            bornfromwatercanada@gmail.com
+          </a>
+          <h2 className="max-w-[22ch] text-[26px] leading-tight font-extrabold tracking-[-0.02em]">
             Questions about a piece or your order?
           </h2>
         </div>
-        <a
-          href="mailto:bornfromwatercanada@gmail.com"
-          className="max-w-full break-all border-2 border-sun bg-sun px-5 py-3 text-[13px] font-extrabold tracking-[0.08em] text-deep uppercase transition-colors hover:bg-transparent hover:text-sun"
-        >
-          bornfromwatercanada@gmail.com
-        </a>
       </section>
 
       <div className="flex flex-wrap items-end justify-between gap-8 px-6 py-11 md:px-12">
