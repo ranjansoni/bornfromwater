@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { boxingDaySaleActive } from '@/lib/boxing-day-sale';
 import localFont from "next/font/local";
 import { StoreAnalytics } from "@/components/StoreAnalytics";
 import { StoreShell } from "@/components/StoreShell";
@@ -43,7 +44,7 @@ export default async function RootLayout({
   return (
     <html lang="en-CA" className={archivo.variable}>
       <body>
-        <StoreShell products={products} purchaseEligibility={eligibility} complimentaryShipping={shippingConfiguration().complimentaryShipping}>{children}</StoreShell>
+        <StoreShell saleActive={boxingDaySaleActive()} products={products} purchaseEligibility={eligibility} complimentaryShipping={shippingConfiguration().complimentaryShipping}>{children}</StoreShell>
       </body>
       <StoreAnalytics />
     </html>
