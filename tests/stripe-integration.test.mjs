@@ -13,6 +13,7 @@ import { shippingConfiguration } from '../src/lib/shipping-config.ts';
 import { braceletPromotionActive, BRACELET_PROMO_END, normalizePromoCode, promotionalUnitPrice } from '../src/lib/bracelet-promotion.ts';
 import { products } from '../src/lib/catalog-seed.ts';
 import { checkoutId, accountId, config, sdk, secret, session, webhookRequest, vercelPurchaseEligibility } from './fixtures.mjs';
+import { boxingDaySaleActive, boxingDayUnitPrice, BOXING_DAY_CODE, BOXING_DAY_START, BOXING_DAY_END } from '../src/lib/boxing-day-sale.ts';
 import { POST as retiredCharge } from '../src/app/api/checkout/charge/route.ts';
 
 process.env.ORDER_SIGNING_SECRET = 'test-only-signing-secret-at-least-32-characters';
@@ -611,4 +612,78 @@ test('retirement rejects mismatched Stripe identity and old ambiguous attempts',
   await db.query("UPDATE orders SET stripe_session_id = NULL, created_at = now() - interval '25 hours' WHERE order_id = $1", [active.orderId]);
   assert.equal((await handleCheckout(retireRequest(), h.checkoutDeps)).status, 503);
   assert.equal(h.requests.length, 1);
+});
+
+
+test('Boxing Day sale runs for December 26 and 27 in Vancouver, with an exclusive midnight cutoff', () => {
+  assert.equal(boxingDaySaleActive(BOXING_DAY_START - 1), false);
+  assert.equal(boxingDaySaleActive(BOXING_DAY_START), true);
+  assert.equal(boxingDaySaleActive(BOXING_DAY_END - 1), true);
+  assert.equal(boxingDaySaleActive(BOXING_DAY_END), false);
+  assert.equal(new Date(BOXING_DAY_END).toISOString(), '2026-12-28T08:00:00.000Z');
+  assert.equal(boxingDayUnitPrice(5200), 4160);
+  assert.equal(boxingDayUnitPrice(4500), 3600);
+  assert.equal(boxingDayUnitPrice(1001), 801);
+});
+
+test('Boxing Day automatically discounts every bracelet once in CAD and preserves Canadian shipping', async () => {
+  const h = harness({ ...config, shippingCents: 0 });
+  h.checkoutDeps.boxingDaySaleActive = () => true;
+  const allItems = products.filter(p => p.active && !p.placeholder).map(p => ({ slug: p.slug, size: 'small', quantity: 1 }));
+  const body = { checkoutId, items: allItems, promoCode: 'WATER10', discountCents: 999999 };
+  for (const country of ['US', 'GB', '']) assert.equal((await handleCheckout(request(body, country), h.checkoutDeps)).status, 403);
+  assert.equal(h.requests.length, 0);
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  const params = h.requests[0].params;
+  assert.deepEqual(params.shipping_address_collection.allowed_countries, ['CA']);
+  assert.equal(params.shipping_options[0].shipping_rate_data.fixed_amount.amount, 0);
+  for (const [i, item] of allItems.entries()) {
+    const p = products.find(p => p.slug === item.slug);
+    assert.equal(params.line_items[i].price_data.unit_amount, boxingDayUnitPrice(p.priceCents));
+    assert.equal(params.line_items[i].price_data.currency, 'cad');
+    assert.match(params.line_items[i].price_data.product_data.description, /BOXING20: 20% off applied/);
+  }
+  const expected = allItems.reduce((sum, item) => sum + boxingDayUnitPrice(products.find(p => p.slug === item.slug).priceCents), 0);
+  assert.equal(h.current.amount_total, expected);
+  assert.equal((await handleCheckout(request({ ...body, promoCode: BOXING_DAY_CODE }), h.checkoutDeps)).status, 200);
+  assert.equal(h.requests.length, 1);
+  h.current = { ...h.current, status: 'complete', payment_status: 'paid' };
+  assert.equal((await handleStripeWebhook(webhookRequest('checkout.session.completed', h.current), h.deps)).status, 200);
+  const paid = await store.getOrderByCheckoutRequest(checkoutId);
+  assert.equal(paid.paymentStatus, 'approved');
+  assert.equal(paid.paidTotalCents, expected);
+  assert.ok(paid.validatedCart.every(line => line.promoCode === BOXING_DAY_CODE && line.originalUnitPriceCents));
+});
+
+test('Boxing Day rounds unit prices once, respects quantities, sizes and paid shipping', async () => {
+  const h = harness({ ...config, shippingCents: 1000 });
+  h.checkoutDeps.boxingDaySaleActive = () => true;
+  const body = { checkoutId, items: [{ slug: 'midnight-tide', size: 'small', quantity: 2, priceCents: 1 }, { slug: 'midnight-tide', size: 'large', quantity: 1 }, { slug: 'rosewater-pearl', size: 'small', quantity: 2 }] };
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  assert.deepEqual(h.requests[0].params.line_items.map(line => [line.quantity, line.price_data.unit_amount]), [[2, 4160], [1, 4160], [2, 3600]]);
+  assert.equal(h.current.amount_subtotal, 19680);
+  assert.equal(h.current.amount_total, 20680);
+});
+
+test('expired Boxing Day cannot create a discounted session; existing sessions retain their frozen prices', async () => {
+  const h = harness(); h.checkoutDeps.boxingDaySaleActive = () => false;
+  const body = { checkoutId, items, promoCode: BOXING_DAY_CODE };
+  const expired = await handleCheckout(request(body), h.checkoutDeps);
+  assert.equal(expired.status, 400); assert.equal((await expired.json()).code, 'PROMO_EXPIRED');
+  assert.equal(h.requests.length, 0);
+  h.checkoutDeps.boxingDaySaleActive = () => true;
+  assert.equal((await handleCheckout(request({ checkoutId, items }), h.checkoutDeps)).status, 200);
+  const frozen = h.current.amount_total;
+  h.checkoutDeps.boxingDaySaleActive = () => false;
+  assert.equal((await handleCheckout(request(body), h.checkoutDeps)).status, 200);
+  assert.equal(h.current.amount_total, frozen); assert.equal(h.requests.length, 1);
+});
+
+test('switching an existing full-price checkout to Boxing Day retires it before a discounted attempt', async () => {
+  const h = harness(); const previous = await started(h); const storage = savedAttempt();
+  h.checkoutDeps.boxingDaySaleActive = () => true;
+  const send = (_url, init) => handleCheckout(new Request('http://localhost/api/checkout', { ...init, headers: { ...init.headers, 'x-vercel-ip-country': 'CA' } }), h.checkoutDeps);
+  assert.equal(await recoverChangedCheckout(storage, items, send, BOXING_DAY_CODE), null);
+  assert.equal(readAttempt(storage), null);
+  assert.equal((await store.getOrder(previous.orderId)).paymentStatus, 'expired');
 });

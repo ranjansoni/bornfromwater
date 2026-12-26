@@ -67,7 +67,7 @@ export async function checkoutDestination(order: StoredOrder, deps = defaults, r
             name: line.name ?? line.sku,
             ...((line.size || line.promoCode) ? { description: [
               line.size ? `Bracelet size: ${sizeLabel(line.size)}` : "",
-              line.promoCode ? `${line.promoCode}: 10% off applied` : "",
+              line.promoCode ? `${line.promoCode}: ${line.promoCode === "BOXING20" ? "20" : "10"}% off applied` : "",
             ].filter(Boolean).join(" · ") } : {}),
             metadata: { sku: line.sku, ...(line.size ? { size: line.size } : {}) },
           },

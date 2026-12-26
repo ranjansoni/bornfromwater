@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { ProductPrice } from '@/components/BoxingDaySale';
+import { boxingDaySaleActive, boxingDayUnitPrice, BOXING_DAY_END } from '@/lib/boxing-day-sale';
 import { ProductGallery } from "@/components/ProductGallery";
 import { shippingConfiguration } from "@/lib/shipping-config";
 import {
@@ -112,7 +114,8 @@ export default async function ProductPage({ params }: Params) {
     offers: {
       "@type": "Offer",
       url: `https://bornfromwater.ca/shop/${product.slug}`,
-      price: (product.priceCents / 100).toFixed(2),
+      price: ((boxingDaySaleActive() ? boxingDayUnitPrice(product.priceCents) : product.priceCents) / 100).toFixed(2),
+      ...(boxingDaySaleActive() ? { priceValidUntil: new Date(BOXING_DAY_END - 1).toISOString() } : {}),
       priceCurrency: "CAD",
       availability: product.placeholder ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
     },
@@ -192,7 +195,7 @@ export default async function ProductPage({ params }: Params) {
           )}
           <div className="w-full">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              <p className="text-[24px] font-extrabold">{formatCad(product.priceCents)} CAD</p>
+              <ProductPrice cents={product.priceCents} className="text-[24px] font-extrabold" />
               {product.placeholder ? (
                 <p className="border-2 border-divider bg-surface px-5 py-[14px] text-[13px] font-extrabold tracking-[0.08em] uppercase">
                   Available soon
@@ -305,7 +308,7 @@ export default async function ProductPage({ params }: Params) {
                   <h3 className="mt-3 text-[16px] font-extrabold group-hover:text-accent">
                     {p.name}
                   </h3>
-                  <p className="mt-2 text-[14px] font-bold">{formatCad(p.priceCents)} CAD</p>
+                  <ProductPrice cents={p.priceCents} className="mt-2 text-[14px] font-bold" />
                 </Link>
               );
             })}
