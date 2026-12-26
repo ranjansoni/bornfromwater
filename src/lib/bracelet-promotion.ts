@@ -11,7 +11,7 @@ export function normalizePromoCode(value: unknown): string {
   if (value === undefined || value === null || value === "") return "";
   if (typeof value !== "string" || value.length > 40) throw new Error("Enter a valid promo code.");
   const code = value.trim().toUpperCase();
-  if (code && code !== BRACELET_PROMO_CODE) throw new Error("This promo code isn’t valid. Try WATER10.");
+  if (code && code !== BRACELET_PROMO_CODE && code !== "BOXING20") throw new Error("This promo code isn’t valid.");
   return code;
 }
 

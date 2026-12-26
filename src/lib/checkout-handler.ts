@@ -7,11 +7,12 @@ import { catalog } from './catalog-store';
 import { trackCartCheckout } from '@/lib/cart-activity-handler';
 import { purchaseEligibility } from './purchase-location';
 import { braceletPromotionActive, normalizePromoCode, promotionalUnitPrice } from './bracelet-promotion';
+import { boxingDaySaleActive, boxingDayUnitPrice, BOXING_DAY_CODE } from './boxing-day-sale';
 
-const defaults = { braceletPromotionActive, purchaseEligibility, getCatalog: catalog.list, createPendingOrder, getOrderByCheckoutRequest, checkoutDestination, retireCheckout, stripeConfiguration, signingSecret, trackCartCheckout };
+const defaults = { boxingDaySaleActive, braceletPromotionActive, purchaseEligibility, getCatalog: catalog.list, createPendingOrder, getOrderByCheckoutRequest, checkoutDestination, retireCheckout, stripeConfiguration, signingSecret, trackCartCheckout };
 const json = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
-export async function handleCheckout(request: Request, deps = defaults) {
+export async function handleCheckout(request: Request, deps: Omit<typeof defaults, 'boxingDaySaleActive'> & { boxingDaySaleActive?: typeof boxingDaySaleActive } = defaults) {
   const eligibility = deps.purchaseEligibility(request.headers);
   if (!eligibility.allowed) return json({ error: eligibility.message, code: 'CANADA_ONLY' }, 403);
   let body;
@@ -25,6 +26,9 @@ export async function handleCheckout(request: Request, deps = defaults) {
   let promoCode: string;
   try { promoCode = normalizePromoCode(body.promoCode); }
   catch (error) { return json({ error: (error as Error).message, code: "INVALID_PROMO_CODE" }, 400); }
+  const boxingSale = deps.boxingDaySaleActive?.() ?? false;
+  // Automatic and authoritative: no client code or claimed discount can stack it.
+  if (boxingSale && body.action !== 'retire') promoCode = BOXING_DAY_CODE;
   try {
     // Keep the original attempt even after a catalogue update or a lost response.
     // Its unguessable UUID is the retry identity; it cannot mutate the saved cart.
@@ -44,8 +48,8 @@ export async function handleCheckout(request: Request, deps = defaults) {
       return json({ paymentPath: await deps.retireCheckout(order) });
     }
     if (!order) {
-      if (promoCode && body.action !== "retire" && !deps.braceletPromotionActive()) {
-        return json({ error: "The WATER10 offer has ended. Remove the code to continue.", code: "PROMO_EXPIRED" }, 400);
+      if (promoCode && body.action !== "retire" && !(promoCode === BOXING_DAY_CODE ? boxingSale : deps.braceletPromotionActive())) {
+        return json({ error: "This offer has ended. Please review your cart and continue at the current price.", code: "PROMO_EXPIRED" }, 400);
       }
       let cart;
       const products = await deps.getCatalog();
@@ -55,7 +59,7 @@ export async function handleCheckout(request: Request, deps = defaults) {
         return json({ error: "A price changed. Please review your updated cart before continuing.", code: "CATALOG_CHANGED" }, 409);
       }
       const lines = promoCode ? cart.lines.map(line => {
-        const priceCents = promotionalUnitPrice(line.product.priceCents);
+        const priceCents = promoCode === BOXING_DAY_CODE ? boxingDayUnitPrice(line.product.priceCents) : promotionalUnitPrice(line.product.priceCents);
         return { ...line, product: { ...line.product, priceCents },
           lineTotalCents: priceCents * line.quantity, promoCode,
           originalUnitPriceCents: line.product.priceCents };

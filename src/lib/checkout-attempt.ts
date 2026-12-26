@@ -16,7 +16,7 @@ export function readAttempt(storage: Pick<Storage, "getItem">): CheckoutAttempt 
     if (typeof value.checkoutId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.checkoutId) ||
         !Array.isArray(items) || items.some((item) => typeof item.slug !== "string" || !Number.isInteger(item.quantity) || (item.size !== undefined && !isBraceletSize(item.size)))) throw new Error();
-    if (value.promoCode !== undefined && value.promoCode !== "" && value.promoCode !== "WATER10") throw new Error();
+    if (value.promoCode !== undefined && value.promoCode !== "" && value.promoCode !== "WATER10" && value.promoCode !== "BOXING20") throw new Error();
     return { cartKey: cartKey(items), checkoutId: value.checkoutId,
       ...(value.promoCode ? { promoCode: value.promoCode } : {}) };
   } catch {
