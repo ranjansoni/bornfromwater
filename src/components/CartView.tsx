@@ -9,12 +9,17 @@ import { useCart } from "@/components/CartProvider";
 import { cardImage, formatCad } from "@/lib/products";
 import { checkoutCartTracking } from '@/lib/cart-tracking-client';
 import { recoverChangedCheckout } from '@/lib/checkout-recovery';
+import { useBoxingDaySale } from './BoxingDaySale';
+import { boxingDayUnitPrice, BOXING_DAY_CODE } from '@/lib/boxing-day-sale';
 
 export function CartView({ checkout = false, shipping }: {
   checkout?: boolean;
   shipping: { shippingCents: number; complimentaryShipping: boolean; automaticTax: boolean };
 }) {
   const { items, lines, totalCents, ready, setQuantity, removeItem, unavailableItems, refreshCatalog, purchaseEligibility } = useCart();
+  const saleActive = useBoxingDaySale();
+  const saleSubtotal = saleActive ? lines.reduce((sum, line) => sum + boxingDayUnitPrice(line.product.priceCents) * line.quantity, 0) : totalCents;
+  const saleCode = saleActive ? BOXING_DAY_CODE : '';
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [endedAttempt, setEndedAttempt] = useState<string | null>(null);
@@ -25,7 +30,7 @@ export function CartView({ checkout = false, shipping }: {
     setError("");
 
     try {
-      const previousPayment = await recoverChangedCheckout(sessionStorage, items);
+      const previousPayment = await recoverChangedCheckout(sessionStorage, items, fetch, saleCode);
       if (previousPayment) {
         window.location.assign(previousPayment);
         return;
@@ -34,14 +39,14 @@ export function CartView({ checkout = false, shipping }: {
       const checkoutId = stored?.checkoutId ?? crypto.randomUUID();
       sessionStorage.setItem(
         CHECKOUT_ATTEMPT_KEY,
-        JSON.stringify({ cartKey: stored?.cartKey ?? cartKey(items), checkoutId }),
+        JSON.stringify({ cartKey: stored?.cartKey ?? cartKey(items), checkoutId, promoCode: saleCode }),
       );
 
       const checkoutItems = stored ? JSON.parse(stored.cartKey) : items;
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: checkoutItems, checkoutId,
+        body: JSON.stringify({ items: checkoutItems, checkoutId, promoCode: saleCode,
           expectedPrices: Object.fromEntries(lines.map(line => [line.slug, line.product.priceCents])),
           cartTracking: checkoutCartTracking(items, checkoutItems) }),
       });
@@ -114,7 +119,8 @@ export function CartView({ checkout = false, shipping }: {
                   <h2 className="text-[18px] font-extrabold">{product.name}</h2>
                   <p className="mt-1 text-[13px] text-mid">{product.sku}</p>
                   <p className="mt-1 text-[14px] font-semibold">Size: {sizeLabel(size)}</p>
-                  <p className="mt-2 text-[14px]">{formatCad(product.priceCents)}</p>
+                  <p className="mt-2 text-[14px]">{saleActive && <del className="mr-2 text-mid">{formatCad(product.priceCents)}</del>}{formatCad(saleActive ? boxingDayUnitPrice(product.priceCents) : product.priceCents)}</p>
+                  {saleActive && <p className="mt-1 text-[12px] font-semibold text-accent-700">Boxing Day sale · 20% off</p>}
                   {!checkout && (
                     <div className="mt-4 flex items-center gap-3">
                       <label htmlFor={`quantity-${cartLineKey(product.slug, size)}`} className="text-[12px] uppercase">
@@ -140,7 +146,7 @@ export function CartView({ checkout = false, shipping }: {
                   )}
                 </div>
                 <p className="col-start-2 text-[15px] font-extrabold sm:col-start-auto">
-                  {formatCad(product.priceCents * quantity)}
+                  {formatCad((saleActive ? boxingDayUnitPrice(product.priceCents) : product.priceCents) * quantity)}
                 </p>
               </article>
             );
@@ -153,13 +159,17 @@ export function CartView({ checkout = false, shipping }: {
               <dt>Subtotal</dt>
               <dd>{formatCad(totalCents)} CAD</dd>
             </div>
+            {saleActive && <div className="flex justify-between gap-4 font-semibold text-accent-700">
+              <dt>Boxing Day sale · 20% off</dt>
+              <dd>−{formatCad(totalCents - saleSubtotal)} CAD</dd>
+            </div>}
             <div className="flex justify-between gap-4">
               <dt>{shipping.complimentaryShipping ? "Complimentary shipping · Canada" : "Flat shipping · Canada"}</dt>
               <dd className="shrink-0">{shipping.complimentaryShipping ? "Free" : `${formatCad(shipping.shippingCents)} CAD`}</dd>
             </div>
             <div className="rule-t flex justify-between gap-4 pt-4 text-[18px] font-extrabold">
               <dt>Estimated total</dt>
-              <dd className="shrink-0">{formatCad(totalCents + shipping.shippingCents)} CAD</dd>
+              <dd className="shrink-0">{formatCad(saleSubtotal + shipping.shippingCents)} CAD</dd>
             </div>
           </dl>
           <p className="mt-3 text-[13px] leading-[1.55] text-mid">
